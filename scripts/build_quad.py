@@ -386,7 +386,8 @@ lid = cut("FeedLid", fuse("FeedLidBody", [
 
 # ---- ConnectorLid: lid of the DrivenCross chamber -----------------------------
 connlid = fuse("ConnectorLid", [
-    rbox("ConnLidPlate", bo, bo, "1.6 mm", "BoxCorner + FeedWall", y=f"-{bo} / 2"),
+    # 0.7 mm narrower on two sides: the chamber reaches 0.5 mm into the sleeve, which stands higher than the lid
+    rbox("ConnLidPlate", bo, f"{bo} - 1.4 mm", "1.6 mm", "BoxCorner + FeedWall", y=f"-{bo} / 2 + 0.7 mm"),
     rbox("ConnLidPlug", "BigChamber - LidClearance", "BigChamber - LidClearance", "2.5 mm", "BoxCorner",
          "FeedWall + LidClearance / 2", "-(BigChamber - LidClearance) / 2", "1.5 mm")])
 
