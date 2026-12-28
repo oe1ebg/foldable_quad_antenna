@@ -81,6 +81,11 @@ try:
     render("rib_preview", [(half.cut(ribs), BLUE), (ribs, ORANGE), (at(boom, 0, 0, L + 6), GREY)],
            V(170, -75, 75), V(-8, 0, 33), 22, (1000, 1000))
 
+    # ---- both mast adapters, same scale
+    render("mast_adapters", [(at(part("MastAdapter"), 0, 0, 12.6), ORANGE),
+                             (at(part("MastAdapterSmall"), 0, -55, g("SmallThickness") / 2), BLUE)],
+           V(-90, -260, 210), V(38, -24, 10), 24, (1400, 800))
+
 except Exception:
     traceback.print_exc()      # FreeCAD stays open after an error, so report it and quit
 finally:

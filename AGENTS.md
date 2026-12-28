@@ -27,7 +27,7 @@ There is no test suite. After a change to the model or the config, export all it
 
 ## CAD export config
 
-`.freecad_tools/config.yml` has one export (print plate) per band and socket, and one for the tools.
+`.freecad_tools/config.yml` has one export (print plate) per band and socket, one for the tools and one for the small mast adapter.
 
 - `position` is added to the part's place in the FreeCAD document. If you move a part in the script, the plates move too.
 - freecad_tools writes a BOM only for exports with a `techdraw:` section, and the PDF only if the model has a TechDraw page.

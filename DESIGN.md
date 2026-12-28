@@ -29,6 +29,7 @@ Coax that hangs down the mast is parallel to the field with vertical polarizatio
 - **Cross:** a closed 34 mm sleeve with four crush ribs that are 0.3 mm tighter than the boom. The ribs start 2 mm inside both sleeve ends and rise over about 4 mm, so that the boom aligns before it meets them. This leaves 23 mm of full rib. If the test rings hold but a cross slips, raise `BoomGrip`. It has no screw and no part that stays bent, because PETG creeps under constant load. The clips sit in the middle of the sleeve, so the loop does not tilt it.
 - **Boom:** the 15.5 mm tube does not pass the 15.2 mm socket of the mast adapter. The printed `BoomJoiner` therefore carries the adapter on a 15 mm square between the two boom pieces.
 - **Mast adapter:** same socket and holes as the one of the [Moxon kit](https://github.com/oe1ebg/SOTA_Moxon), so either one fits.
+- **Small mast adapter:** an accessory with the same socket, holes of 5, 6 and 7 mm and 3 mm walls. It weighs about 18 g if printed solid, against 76 g. No load on a thin mast tip is calculated or tested.
 - **70 cm with SO-239 or N:** the plug fits between the crosses. In the CAD model, a plug of 22 mm diameter and its coax stay 11 mm away from the reflector cross.
 - **Plug-in cross:** the FreeCAD file also has the `PlugCross`, an alternative with four half spreaders per element for a 23.5 mm boom. All its parts stay under 60 cm. It has no mast mount and is in no print plate.
 
@@ -43,6 +44,7 @@ Estimates for the 2 m boom, held in the middle: the ends droop 5 mm, and 50 km/h
 | Boom joiner | 22 g |
 | Feed box with lid and BNC (estimate) | 35 g |
 | Mast adapter | 60 to 76 g |
+| Small mast adapter, instead | 18 g or less |
 
 ## Open points
 

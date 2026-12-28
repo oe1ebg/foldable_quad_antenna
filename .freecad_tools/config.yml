@@ -174,3 +174,15 @@ export:
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
+
+  # Accessory for thin mast tips (5, 6 and 7 mm holes). It replaces the MastAdapter on the joiner.
+  - name: Quad_OE1EBG_mast_adapter_small
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapterSmall
+        position: [126, -20, 0]
+    output: prints/Quad_OE1EBG_mast_adapter_small.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl

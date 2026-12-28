@@ -24,6 +24,9 @@ def length(name, value, group, tip=""):
     setattr(P, name, value)
 
 
+g = lambda n: getattr(P, n).Value
+
+
 def derived(name, expr, tip=""):
     P.addProperty("App::PropertyLength", name, "Derived", tip)
     P.setExpression(name, expr)
@@ -76,6 +79,12 @@ length("MastHoleAX", 20.5, "MastAdapter", "Socket axis to the hole axis")
 length("MastHoleBX", 37.5, "MastAdapter")
 length("MastHoleCX", 57.5, "MastAdapter")
 length("MastHoleDX", 82.5, "MastAdapter")
+length("SmallHoleA", 5, "MastAdapterSmall", "Nominal size without play, like the holes of the MastAdapter")
+length("SmallHoleB", 6, "MastAdapterSmall")
+length("SmallHoleC", 7, "MastAdapterSmall")
+length("SmallWall", 3, "MastAdapterSmall", "Wall around the socket and between the holes")
+length("SmallArmWidth", 16, "MastAdapterSmall", "Width of the arm with the mast holes; its end is round")
+length("SmallFillet", 4, "MastAdapterSmall", "Fillet radius between socket and arm")
 length("TipSocketDepth", 15, "Feed")
 length("BncHole", 9.2, "Feed", "D-hole of the BNC panel socket, same as in the Moxon feed")
 length("BncFlat", 4, "Feed", "Hole centre to the flat of the D-hole")
@@ -131,6 +140,10 @@ derived("ClipHighZ", "ClipLowZ + SpreaderDiameter + StackGap")
 derived("ClipJawTop", "0.45 * Bore", "Jaw height above the tube centre")
 derived("ClipSleeveHeight", "ClipHighZ + ClipJawTop")
 derived("ClipBase", "(ClipSleeveLength - ClipSleeveHeight) / 2", "Sleeve end to the clips: the clips sit in the middle of the sleeve")
+derived("SmallThickness", "MastSocket + 2 * SmallWall", "Length of the mast holes")
+derived("SmallHoleAX", "SmallThickness / 2 + SmallHoleA / 2", "Socket axis to the hole axis")
+derived("SmallHoleBX", "SmallHoleAX + SmallHoleA / 2 + SmallWall + SmallHoleB / 2")
+derived("SmallHoleCX", "SmallHoleBX + SmallHoleB / 2 + SmallWall + SmallHoleC / 2")
 derived("Spigot", "ClipBoomWidth - 2 * BoomWall - SpigotClearance", "Spigot width")
 derived("JoinerLength", "AdapterSeat + 2 * SpigotLength")
 NAMES = sorted(P.PropertiesList, key=len, reverse=True)
@@ -405,15 +418,37 @@ joiner = cut("BoomJoiner", fuse("JoinerSolid", solids), holes)
 # Same socket and hole sizes as the MastAdapter of the Moxon kit.
 MS, MR, MT, MW = "MastSocket", "MastSocketCorner", "MastAdapterThickness", "MastAdapterWidth"
 x0 = "(MastSocket / 2 + 5 mm)"
-tools = [box("MastSocketA", MS, MW + " + 2 mm", f"{MS} - 2 * {MR}", f"-{MS} / 2", f"-{MW} / 2 - 1 mm", f"-{MS} / 2 + {MR}"),
-         box("MastSocketB", f"{MS} - 2 * {MR}", MW + " + 2 mm", MS, f"-{MS} / 2 + {MR}", f"-{MW} / 2 - 1 mm", f"-{MS} / 2")]
-for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-    tools.append(cyl(f"MastSocketCorner{i}", f"2 * {MR}", MW + " + 2 mm", f"{'' if sx > 0 else '-'}({MS} / 2 - {MR})",
-                     f"-{MW} / 2 - 1 mm", f"{'' if sz > 0 else '-'}({MS} / 2 - {MR})", YP))
+
+
+def mast_socket(t):
+    """The square hole for the joiner middle, along Y."""
+    out = [box(t + "SocketA", MS, MW + " + 2 mm", f"{MS} - 2 * {MR}", f"-{MS} / 2", f"-{MW} / 2 - 1 mm", f"-{MS} / 2 + {MR}"),
+           box(t + "SocketB", f"{MS} - 2 * {MR}", MW + " + 2 mm", MS, f"-{MS} / 2 + {MR}", f"-{MW} / 2 - 1 mm", f"-{MS} / 2")]
+    for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        out.append(cyl(f"{t}SocketCorner{i}", f"2 * {MR}", MW + " + 2 mm", f"{'' if sx > 0 else '-'}({MS} / 2 - {MR})",
+                       f"-{MW} / 2 - 1 mm", f"{'' if sz > 0 else '-'}({MS} / 2 - {MR})", YP))
+    return out
+
+
+tools = mast_socket("Mast")
 for h in "ABCD":
     tools.append(cyl("MastHoleCut" + h, "MastHole" + h, MT + " + 2 mm", f"MastHole{h}X", z=f"-{MT} / 2 - 1 mm"))
 mast = cut("MastAdapter", rbox("MastBlock", f"{x0} + MastHoleDX + MastHoleD / 2 + 4 mm", MW, MT, "5 mm",
                                f"-{x0}", f"-{MW} / 2", f"-{MT} / 2"), tools)
+
+# ---- MastAdapterSmall: light accessory for thin mast tips, same socket ----------------
+ST, SA, SF = "SmallThickness", "SmallArmWidth", "SmallFillet"
+tools = mast_socket("Small")
+for h in "ABC":
+    tools.append(cyl("SmallHoleCut" + h, "SmallHole" + h, ST + " + 2 mm", f"SmallHole{h}X", z=f"-{ST} / 2 - 1 mm"))
+for t, sg in (("A", ""), ("B", "-")):
+    tools.append(cyl("SmallFilletCut" + t, f"2 * {SF}", ST + " + 2 mm", f"{ST} / 2 + {SF}", f"{sg}({SA} / 2 + {SF})", f"-{ST} / 2 - 1 mm"))
+small = cut("MastAdapterSmall", fuse("SmallBody", [
+    rbox("SmallSocketBlock", ST, MW, ST, "3 mm", f"-{ST} / 2", f"-{MW} / 2", f"-{ST} / 2"),
+    # the web fills the corner between block and arm; the fillet cylinders cut it round
+    box("SmallWeb", f"{SF} + 3 mm", f"{SA} + 2 * {SF}", ST, f"{ST} / 2 - 3 mm", f"-{SA} / 2 - {SF}", f"-{ST} / 2"),
+    box("SmallArm", "SmallHoleCX + 1 mm", SA, ST, "-1 mm", f"-{SA} / 2", f"-{ST} / 2"),
+    cyl("SmallArmEnd", SA, ST, "SmallHoleCX", z=f"-{ST} / 2")]), tools)
 
 # ---- DrillJig: wire hole in a spreader tube, WireHoleMargin from the tube end ----------
 # The tube goes in up to the end wall. Drill down through the guide. The guide hole is blind: under
@@ -431,7 +466,7 @@ jig = cut("DrillJig", rbox("JigBlock", "JigLength", "JigWidth", "JigHeight", "2 
 doc.recompute()
 bad = [o.Name for o in doc.Objects if not o.isValid()]
 print("objects", len(doc.Objects), "invalid", bad)
-ALL = [plug, clip, driven, feed, lid, connlid, joiner, mast, jig] + rings
+ALL = [plug, clip, driven, feed, lid, connlid, joiner, mast, small, jig] + rings
 for o in ALL:
     b = o.Shape.BoundBox
     print(o.Name, "valid", o.Shape.isValid(), "solids", len(o.Shape.Solids), "g PETG %.1f" % (o.Shape.Volume * 1.27e-3),
@@ -444,6 +479,7 @@ for o, (x, y) in zip([clip, driven, feed, lid, connlid, joiner, mast] + rings,
                      ((0, 0), (70, 0), (150, 0), (150, 45), (70, -95), (60, 75), (20, 120), (-50, -40), (-50, -10), (-50, 20))):
     o.Placement.Base = V(x, y, 7.5 if o is joiner else (12.6 if o is mast else 0))
 jig.Placement.Base = V(-50, 60, 0)
+small.Placement.Base = V(-50, 110, g("SmallThickness") / 2)
 printed = doc.addObject("App::DocumentObjectGroup", "PrintedParts")
 printed.addObjects([plug] + ALL[1:])
 doc.recompute()
@@ -462,7 +498,6 @@ ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), boom=(489, 489), coax=450
 LOOPS = ANTENNAS["2m"]["loops"]
 PLANES = (19, 343, 607, 989)              # loop positions from the rear boom end, mm
 HALF = ANTENNAS["2m"]["boom"][0]          # length of one boom half, mm
-g = lambda n: getattr(P, n).Value
 bwid, bwall, off, sov = g("ClipBoomWidth"), g("BoomWall"), g("ClipOffset"), g("ClipSleeveOuter")
 zl, zh = g("ClipBase") + g("ClipLowZ"), g("ClipBase") + g("ClipHighZ")
 rt, rw = g("SpreaderDiameter") / 2, 1.3

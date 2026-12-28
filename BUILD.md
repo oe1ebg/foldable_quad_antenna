@@ -12,8 +12,11 @@ This is a draft. Nothing has been printed or measured yet. Work in the order of 
 | `FeedBox`, `FeedLid` | 1 each | 1 each | Loop corner with the feed point |
 | `BoomJoiner` | 1 | 1 | Joins the two boom pieces and carries the mast adapter |
 | `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. The one of the Moxon kit fits too. |
+| `MastAdapterSmall` | optional | optional | Accessory in place of the `MastAdapter`, with holes of 5, 6 and 7 mm. It has its own print file. |
 
 All parts hold by friction. The antenna needs no screws, except the nut of the coax socket.
+
+![Mast adapter and small mast adapter, same scale](img/mast_adapters.png)
 
 ## 1. Print the tools and check the fit
 
@@ -131,5 +134,6 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
 3. Press the coax into the V-slots of the crosses. They hold coax from 5 to 7 mm.
 4. Lead the coax along the boom to the reflector, then in a slope back and down to the mast. Do not let it hang down at the mast: with vertical polarization the model then loses 1.3 to 4.4 dB.
 5. On the Spiderbeam 10 m mini pole use the 20 mm hole, or the 15 mm hole in calm weather. Do not use the 8 and 10 mm holes for the 2 m quad. Guy the pole just below the antenna in wind.
+6. The `MastAdapterSmall` is for thin mast tips with the 70 cm antenna. Do not put the 2 m quad on such a tip: for the 2 m quad this guide uses 15 mm or thicker. The holes have the nominal size without play, like those of the `MastAdapter`. Printed holes often come out narrower, so open them with a drill of 5, 6 or 7 mm if the mast does not go in.
 
 To tune a loop later, move a wire hole or shorten a spreader. The driven loop can also be trimmed at the feed box.
