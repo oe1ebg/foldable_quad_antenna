@@ -1,0 +1,27 @@
+---
+name: Nightly Release
+
+"on":
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    uses: ebirn/freecad_tools/.github/workflows/reusable-publish-release.yml@main
+    with:
+      config_path: .freecad_tools/config.yml
+      project_root: .
+      gui_session: run
+      dry_run: false
+      is_rolling_release: true
+      bundle_name: Quad_OE1EBG-nightly
+      bundle_paths: >-
+        README.md INSTRUCTIONS.md BUILD.md DESIGN.md Quad_OE1EBG.FCStd LICENSE.txt
+        project.yml .freecad_tools/config.yml scripts simulation img
+      generated_paths: >-
+        docs prints

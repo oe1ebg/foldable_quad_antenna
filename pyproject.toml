@@ -1,0 +1,16 @@
+[project]
+name = "quad-oe1ebg"
+version = "0.1.0"
+description = "Quad antenna kit tooling and NEC2 model"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "freecad-tools @ git+https://github.com/ebirn/freecad_tools@v0.6.0",
+    "pre-commit>=4.5",
+]
+
+[dependency-groups]
+simulation = [
+    "numpy>=2.0",
+    "pynec>=1.7.4",
+]

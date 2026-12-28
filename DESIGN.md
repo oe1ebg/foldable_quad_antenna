@@ -1,0 +1,54 @@
+# Design
+
+This is a draft. All electrical values are from a NEC2 model in free space, not from measurements.
+
+## Electrical
+
+Diamond loops, fed at a side corner, direct 50 ohm feed, one antenna per band.
+
+| Element | 2 m position | 2 m loop | 70 cm position | 70 cm loop |
+| --- | --- | --- | --- | --- |
+| Reflector | 0 mm | 2135 mm | 0 mm | 718 mm |
+| Driven | 324 mm | 2037 mm | 126 mm | 669 mm |
+| Director 1 | 588 mm | 2009 mm | 203 mm | 657 mm |
+| Director 2 | 970 mm | 2009 mm | 360 mm | 657 mm |
+
+- **Model:** `simulation/assembly_nec.py` uses the wire geometry of the CAD assembly, with one diagonal 7.5 mm in front of the other and two 14.5 mm wire ends to the BNC socket. Run it with `just simulate`.
+- **Wire:** Helukabel 29121, H05V-K 1 mm², PVC insulation. The model uses a 1.3 mm conductor (the strand bundle), 2.5 mm outer diameter and a relative permittivity of 3.5. An earlier model with the solid equivalent (1.13 mm) gives loops that are 1 % shorter. A resonance test of one loop decides between them, see [`BUILD.md`](BUILD.md).
+- **70 cm driven loop:** it is 10 mm shorter than the ideal model asks for, because the two wire ends in the feed box add inductance.
+- **Tolerance on 2 m:** random errors of 5 mm in loop length and position keep the SWR at 1.5 or lower. Dimensions for bare wire do not work on insulated wire.
+- **Not modelled:** the PVC tubes and printed parts near the wire, and the socket, plug and thin coax of the SO-239/N version.
+- **Choke:** at the feed box it changes the modelled gain by 0.05 dB or less, so the design has none.
+
+Coax that hangs down the mast is parallel to the field with vertical polarization. The model gives 5.6 to 8.7 dBi then, against 10.0 dBi without coax. Led 30 cm behind the reflector it has little effect. Horizontal polarization is not affected.
+
+2 m and 70 cm loops on the same spreaders do not work: the model gave about 2 dBi on 70 cm.
+
+## Mechanical
+
+- **Cross:** a closed 34 mm sleeve with four crush ribs that are 0.3 mm tighter than the boom. It has no screw and no part that stays bent, because PETG creeps under constant load. The clips sit in the middle of the sleeve, so the loop does not tilt it.
+- **Boom:** the 15.5 mm tube does not pass the 15.2 mm socket of the mast adapter. The printed `BoomJoiner` therefore carries the adapter on a 15 mm square between the two boom pieces.
+- **Mast adapter:** same socket and holes as the one of the [Moxon kit](https://github.com/oe1ebg/SOTA_Moxon), so either one fits.
+- **70 cm with SO-239 or N:** the plug fits between the crosses. In the CAD model, a plug of 22 mm diameter and its coax stay 11 mm away from the reflector cross.
+- **Plug-in cross:** the FreeCAD file also has the `PlugCross`, an alternative with four half spreaders per element for a 23.5 mm boom. All its parts stay under 60 cm. It has no mast mount and is in no print plate.
+
+Estimates for the 2 m boom, held in the middle: the ends droop 5 mm, and 50 km/h wind bends them 17 mm sideways at a stress of 6 MPa. PVC yields at about 50 MPa. The tip of a horizontal spreader sags about 8 mm.
+
+| Part, 2 m BNC version | Weight |
+| --- | --- |
+| Boom | 115 g |
+| Spreaders | 154 g |
+| Wire | 118 g |
+| Four crosses | 57 g |
+| Boom joiner | 22 g |
+| Feed box with lid and BNC (estimate) | 35 g |
+| Mast adapter | 60 to 76 g |
+
+## Open points
+
+- Nothing is printed. The fits, the clip force and the stiffness are untested.
+- The tube wall and the holes for the BNC, SO-239 and N sockets are not measured.
+- The 2 m spreaders are up to 771 mm long, longer than the 60 cm goal for packed parts.
+- The 70 cm boom is two pieces. One piece was the goal, but it does not pass the mast adapter.
+- Nothing carries the coax behind the reflector.
+- The maker of the Spiderbeam 10 m mini pole allows 800 g only 2 to 3 segments below the tip.

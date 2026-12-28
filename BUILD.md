@@ -1,0 +1,133 @@
+# Build guide
+
+This is a draft. Nothing has been printed or measured yet. Work in the order of the sections, so that a wrong assumption costs one part and not a whole antenna.
+
+![Clip cross, driven cross with connector chamber and lid, feed box and lid](img/mount_preview.png)
+
+| Printed part | BNC version | SO-239/N version | Purpose |
+| --- | --- | --- | --- |
+| `ClipCross` | 4 | 3 | Holds the two diagonals of one element on the boom |
+| `DrivenCross` | - | 1 | `ClipCross` with a chamber for the SO-239 or N socket |
+| `ConnectorLid` | - | 1 | Lid of that chamber |
+| `FeedBox`, `FeedLid` | 1 each | 1 each | Loop corner with the feed point |
+| `BoomJoiner` | 1 | 1 | Joins the two boom pieces and carries the mast adapter |
+| `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. The one of the Moxon kit fits too. |
+
+All parts hold by friction. The antenna needs no screws, except the nut of the coax socket.
+
+## 1. Print the tools and check the fit
+
+Print `Quad_OE1EBG_tools.3mf` first.
+
+- **Rings:** push the three rings on your boom tube. The 8 mm ring has 0.1 mm grip, the 10 mm ring 0.3 mm and the 12 mm ring 0.5 mm. Choose the ring that needs a firm push and then does not move when you shake the boom. If it is the 10 mm ring, print the antenna plate as it is. If not, change `BoomGrip` in `scripts/build_quad.py` to its value.
+- **Tube width:** if your tube is not 15.5 mm wide, set `ClipBoomWidth` first and print the rings again.
+- **Tube wall:** measure it. The joiner assumes 1.5 mm (`BoomWall`).
+- **Socket holes:** the BNC D-hole (9.2 mm, flat 4.0 mm from the centre) is the one of the Moxon kit. The 16.2 mm hole for SO-239 and N comes from the 5/8 inch-24 thread, not from a datasheet. Compare both with your socket (`BncHole`, `BncFlat`, `BigHole`).
+
+After a change run `just model` and export again.
+
+## 2. Print the antenna plate
+
+Print settings are in [`INSTRUCTIONS.md`](INSTRUCTIONS.md). Then check:
+
+- Does the 7 mm tube go into the `FeedBox` up to the stop? The socket narrows from 7.3 to 7.0 mm. Ream it if the tube stops early.
+- Does the clip hold the tube, and can you open it without tools? If not, change `ClipLip` or `ClipWall`.
+
+## 3. Test one loop before you cut all tubes
+
+The tube lengths fix the loop sizes, so tubes that are too short cannot be corrected. The loop length depends on how the stranded wire behaves, and two wire models differ by 1 %. The lengths in this guide use the model with the real strand bundle (1.3 mm conductor, 2.5 mm outer diameter), which gives the longer loops.
+
+1. Cut and drill only the two driven spreaders (section 4) and cut the driven wire.
+2. Clip them into one cross, put on the loop and connect it in the `FeedBox` (sections 6 and 7). Keep it away from metal and from the other loops.
+3. Measure its resonance (reactance zero) with a NanoVNA, calibrated at the end of the coax.
+
+| Result, 2 m loop of 2037 mm | Result, 70 cm loop of 669 mm | Meaning |
+| --- | --- | --- |
+| near 151.4 MHz | near 460 MHz | The lengths in this guide are right. |
+| near 149.5 MHz | near 452 MHz | Make all loops shorter, see below. |
+
+The values are from the model, with the two 14.5 mm wire ends to the BNC socket. The model leaves out the plastic parts and the thin coax of the SO-239/N version, so do this test with the BNC socket if you can.
+
+Lengths for the second case:
+
+| | 2 m | 70 cm |
+| --- | --- | --- |
+| Loops (reflector, driven, directors) | 2114 / 2017 / 1989 mm | 711 / 662 / 650 mm |
+| Spreaders (reflector, driven, directors) | 763 / 729 / 719 mm | 267 / 250 / 246 mm |
+| Driven feed spreader | 713 mm | 234 mm |
+
+The wrong choice gives an SWR of about 5 at 146 MHz, or about 4 at 440 MHz.
+
+## 4. Cut and drill
+
+The cut lengths are in the [README](README.md#tubing-and-wire) and in the BOM. From 1 m bars, each bar gives one 2 m spreader. For 70 cm, one bar gives the four director spreaders. Its cuts leave only 8 mm for the saw.
+
+Wire lengths:
+
+| | 2 m | 70 cm |
+| --- | --- | --- |
+| Reflector (loop + 30 mm for the splice) | 2165 mm | 748 mm |
+| Driven (loop + 80 mm for knots and ends) | 2117 mm | 749 mm |
+| Directors, 2 pieces (loop + 30 mm) | 2039 mm | 687 mm |
+
+Each spreader gets a 3.2 mm wire hole 8 mm from each end. The driven feed spreader gets one hole only, because its other end goes into the `FeedBox`.
+
+![Drill jig, whole and cut open](img/jig_preview.png)
+
+1. Wrap tape around the drill 20 mm from its tip. When the tape reaches the top face of the jig, the tip is 1 mm above the floor. The printed floor does not stop a drill that you push hard.
+2. Push one jig on each end of the tube, until the tube touches the end wall. You can see the tube end through the small hole.
+3. Lay both jigs flat on the table, so that both holes get the same direction.
+4. Drill through the guide with a 3 or 3.2 mm drill at low speed.
+
+## 5. Boom
+
+1. Mark the loop positions on the boom pieces:
+
+| Loop | 2 m | 70 cm |
+| --- | --- | --- |
+| Reflector, from the outer end of the rear piece | 19 mm | 19 mm |
+| Driven, from the outer end of the rear piece | 343 mm | 145 mm |
+| Director 1, from the inner end of the front piece | 87 mm | 22 mm |
+| Director 2, from the inner end of the front piece | 369 mm | 179 mm |
+
+2. Push each cross on once, straight, and leave it there. The loop is 18 mm from the sleeve end that has no clip slots, so that sleeve end goes 18 mm before the mark. The clip slots point to the front on all crosses.
+3. SO-239/N version: put the `DrivenCross` at the driven position, with the socket towards the reflector.
+4. Push the `BoomJoiner` into the rear piece, put the `MastAdapter` on its middle square, and push the front piece on.
+
+If a cross gets loose later, two turns of PVC tape on the boom under it make it tight again.
+
+![Boom joint with mast adapter, driven cross and coax](img/assembly_detail.png)
+
+## 6. Loops
+
+Thread each wire through the holes of its two spreaders, solder the splice of the parasitic loops, and turn the tubes so that the holes lie in the loop plane.
+
+## 7. Feed point
+
+![Feed box at the loop corner, lid removed](img/assembly_feed.png)
+
+The driven feed spreader ends in the `FeedBox`. The centre of the box is the loop corner.
+
+1. Push the box on the tube, with the socket and the lid on the reflector side. Fix it with a drop of superglue, because it can turn on the round tube.
+2. Lead both wire ends through the 3.2 mm holes into the well. Tie a knot or put a small cable tie on each end, so that the loop does not pull on the solder joints.
+3. Lead the ends about 15 mm up into the chamber.
+
+**BNC:** put the socket into the D-hole and tighten the nut. Solder one wire end to the centre pin and the other to the ground tag. Press the lid in. The coax runs along the feed spreader to the boom.
+
+**SO-239 or N:** these sockets are too heavy for the end of a 7 mm tube, so they sit in the `DrivenCross` on the boom.
+
+- Use a single-hole socket with a nut and 5/8 inch-24 thread. Flange sockets with four screws do not fit.
+- Connect the `FeedBox` and the socket with thin coax (RG-316 or RG-174), 450 mm for 2 m and 230 mm for 70 cm. Cut it long, lay it, then trim it. It enters the `FeedBox` through the BNC hole.
+- Hold the thin coax with a cable tie inside each box, and tape it to the spreader.
+- It stays soldered at both ends. For transport take the driven diagonals out of their clips and lay the loop beside the boom.
+- On 70 cm prefer N, because SO-239 is a poor match at 430 MHz.
+
+## 8. Set up
+
+1. Push the boom pieces together with the mast adapter between them. For the other polarization, pull the front piece off, turn the adapter 90 degrees and push the piece back.
+2. Put each loop over the boom end. Press the lower diagonal into its clip, then the upper one. On the driven element the feed spreader is the lower one. A ring of tape on each side of the clip stops the tube from sliding.
+3. Press the coax into the V-slots of the crosses. They hold coax from 5 to 7 mm.
+4. Lead the coax along the boom to the reflector, then in a slope back and down to the mast. Do not let it hang down at the mast: with vertical polarization the model then loses 1.3 to 4.4 dB.
+5. On the Spiderbeam 10 m mini pole use the 20 mm hole, or the 15 mm hole in calm weather. Do not use the 8 and 10 mm holes for the 2 m quad. Guy the pole just below the antenna in wind.
+
+To tune a loop later, move a wire hole or shorten a spreader. The driven loop can also be trimmed at the feed box.

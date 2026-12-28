@@ -1,0 +1,176 @@
+---
+# Export config for freecad_tools (https://github.com/ebirn/freecad_tools).
+#
+# Each of the four antenna exports is one print plate (180 x 180 mm bed) with all printed parts of
+# one antenna. 2 m and 70 cm use the same printed parts; only the BOM differs. In the SO-239
+# exports, DrivenCross with ConnectorLid replaces one ClipCross. The same hole takes an N socket.
+#
+# "position" is added to the place of the part in the FreeCAD document. STL files are named after
+# the body label.
+#
+# freecad_tools writes the BOM only for exports with a "techdraw" section. The model has no
+# TechDraw pages, so the PDF holds the BOM and the instructions.
+export:
+  - name: Quad_OE1EBG_2m_BNC
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapter
+        position: [1, -97, 0]
+      - body: FeedBox
+        position: [-10, 24, 0]
+      - body: BoomJoiner
+        position: [3, -22, 0]
+      - body: FeedLid
+        position: [-12, 18, 0]
+      - body: ClipCross
+        position: [32, 79, 0]
+      - body: ClipCross
+        position: [83, 79, 0]
+      - body: ClipCross
+        position: [149, 97, 0]
+      - body: ClipCross
+        position: [32, 117, 0]
+    output: prints/Quad_OE1EBG_2m_BNC.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+    techdraw_source: all
+    techdraw:
+      output_dir: docs
+      format: pdf
+      instructions: INSTRUCTIONS.md
+    bom:
+      source: spreadsheet
+      spreadsheet_name: BOM_2m_BNC
+      output: docs/bom_2m_BNC.csv
+      fields: [length_mm, material, note]
+
+  - name: Quad_OE1EBG_2m_SO239
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapter
+        position: [1, -97, 0]
+      - body: FeedBox
+        position: [-10, 24, 0]
+      - body: BoomJoiner
+        position: [3, -22, 0]
+      - body: FeedLid
+        position: [-12, 18, 0]
+      - body: ClipCross
+        position: [32, 79, 0]
+      - body: ClipCross
+        position: [83, 79, 0]
+      - body: ClipCross
+        position: [149, 97, 0]
+      - body: DrivenCross
+        position: [-38, 148, 0]
+      - body: ConnectorLid
+        position: [-11, 218, 0]
+    output: prints/Quad_OE1EBG_2m_SO239.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+    techdraw_source: all
+    techdraw:
+      output_dir: docs
+      format: pdf
+      instructions: INSTRUCTIONS.md
+    bom:
+      source: spreadsheet
+      spreadsheet_name: BOM_2m_SO239
+      output: docs/bom_2m_SO239.csv
+      fields: [length_mm, material, note]
+
+  - name: Quad_OE1EBG_70cm_BNC
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapter
+        position: [1, -97, 0]
+      - body: FeedBox
+        position: [-10, 24, 0]
+      - body: BoomJoiner
+        position: [3, -22, 0]
+      - body: FeedLid
+        position: [-12, 18, 0]
+      - body: ClipCross
+        position: [32, 79, 0]
+      - body: ClipCross
+        position: [83, 79, 0]
+      - body: ClipCross
+        position: [149, 97, 0]
+      - body: ClipCross
+        position: [32, 117, 0]
+    output: prints/Quad_OE1EBG_70cm_BNC.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+    techdraw_source: all
+    techdraw:
+      output_dir: docs
+      format: pdf
+      instructions: INSTRUCTIONS.md
+    bom:
+      source: spreadsheet
+      spreadsheet_name: BOM_70cm_BNC
+      output: docs/bom_70cm_BNC.csv
+      fields: [length_mm, material, note]
+
+  - name: Quad_OE1EBG_70cm_SO239
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapter
+        position: [1, -97, 0]
+      - body: FeedBox
+        position: [-10, 24, 0]
+      - body: BoomJoiner
+        position: [3, -22, 0]
+      - body: FeedLid
+        position: [-12, 18, 0]
+      - body: ClipCross
+        position: [32, 79, 0]
+      - body: ClipCross
+        position: [83, 79, 0]
+      - body: ClipCross
+        position: [149, 97, 0]
+      - body: DrivenCross
+        position: [-38, 148, 0]
+      - body: ConnectorLid
+        position: [-11, 218, 0]
+    output: prints/Quad_OE1EBG_70cm_SO239.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+    techdraw_source: all
+    techdraw:
+      output_dir: docs
+      format: pdf
+      instructions: INSTRUCTIONS.md
+    bom:
+      source: spreadsheet
+      spreadsheet_name: BOM_70cm_SO239
+      output: docs/bom_70cm_SO239.csv
+      fields: [length_mm, material, note]
+
+  # Print this first: boom fit test rings and two drill jigs. They are tools, not antenna parts.
+  - name: Quad_OE1EBG_tools
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: FitRing1
+        position: [80, 70, 0]
+      - body: FitRing2
+        position: [110, 40, 0]
+      - body: FitRing3
+        position: [140, 10, 0]
+      - body: DrillJig
+        position: [70, 9, 0]
+      - body: DrillJig
+        position: [120, 9, 0]
+    output: prints/Quad_OE1EBG_tools.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl

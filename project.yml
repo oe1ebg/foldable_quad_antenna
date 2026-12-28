@@ -1,0 +1,47 @@
+# Project descriptor for the oe1ebg.at project pages, in the format that
+# scripts/stage_projects.py in oe1ebg/oe1ebg_at reads for the Moxon kit.
+#
+# Paths are relative to this repository. `source` is a Markdown file staged
+# as the section's page; `parts` is generated from the freecad_tools export
+# config. Export keys are the export names, body keys the FreeCAD body
+# labels used in that config. Optional per export or body:
+#   description: a short text shown with the part
+#   printables: https://www.printables.com/model/…
+title: Quad
+licence:
+  name: CC BY-SA 4.0
+  url: https://creativecommons.org/licenses/by-sa/4.0/
+
+sections:
+  theory:
+    source: DESIGN.md
+    description: The electrical and mechanical design of the quad and its open points.
+  build:
+    source: BUILD.md
+    title: Build guide
+    description: Test one loop, print the parts, cut the tubes and assemble the quad.
+  parts:
+    config: .freecad_tools/config.yml
+    description: The 3D-printed parts of the quad, to rotate in the browser and download.
+    intro: >-
+      Choose a part or a whole print plate, then drag to rotate it or pinch
+      to zoom. The preview shows the geometry; use the downloaded files in
+      your slicer.
+    exports:
+      Quad_OE1EBG_2m_BNC: {title: 2 m antenna with BNC}
+      Quad_OE1EBG_2m_SO239: {title: 2 m antenna with SO-239 or N}
+      Quad_OE1EBG_70cm_BNC: {title: 70 cm antenna with BNC}
+      Quad_OE1EBG_70cm_SO239: {title: 70 cm antenna with SO-239 or N}
+      Quad_OE1EBG_tools: {title: Fit test rings and drill jigs}
+    bodies:
+      ClipCross: {title: Clip cross}
+      DrivenCross: {title: Driven cross with connector chamber}
+      ConnectorLid: {title: Connector chamber lid}
+      FeedBox: {title: Feed box}
+      FeedLid: {title: Feed box lid}
+      BoomJoiner: {title: Boom joiner}
+      MastAdapter: {title: Mast adapter}
+      DrillJig: {title: Drill jig}
+      FitRing1: {title: Fit test ring 0.1 mm}
+      FitRing2: {title: Fit test ring 0.3 mm}
+      FitRing3: {title: Fit test ring 0.5 mm}
