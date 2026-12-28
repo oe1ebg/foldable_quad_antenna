@@ -84,7 +84,7 @@ try:
     # ---- both mast adapters, same scale
     render("mast_adapters", [(at(part("MastAdapter"), 0, 0, 12.6), ORANGE),
                              (at(part("MastAdapterSmall"), 0, -55, g("SmallThickness") / 2), BLUE)],
-           V(-90, -260, 210), V(38, -24, 10), 24, (1400, 800))
+           V(-90, -260, 210), V(36, -22, 10), 21, (1400, 800))
 
     # ---- the 2 m assembly: boom along X, reflector at low X, mast down
     asm = src.getObject("Antenna2m")

@@ -83,8 +83,6 @@ length("SmallHoleA", 5, "MastAdapterSmall", "Nominal size without play, like the
 length("SmallHoleB", 6, "MastAdapterSmall")
 length("SmallHoleC", 7, "MastAdapterSmall")
 length("SmallWall", 3, "MastAdapterSmall", "Wall around the socket and between the holes")
-length("SmallArmWidth", 16, "MastAdapterSmall", "Width of the arm with the mast holes; its end is round")
-length("SmallFillet", 4, "MastAdapterSmall", "Fillet radius between socket and arm")
 length("TipSocketDepth", 15, "Feed")
 length("BncHole", 9.2, "Feed", "D-hole of the BNC panel socket, same as in the Moxon feed")
 length("BncFlat", 4, "Feed", "Hole centre to the flat of the D-hole")
@@ -141,9 +139,10 @@ derived("ClipJawTop", "0.45 * Bore", "Jaw height above the tube centre")
 derived("ClipSleeveHeight", "ClipHighZ + ClipJawTop")
 derived("ClipBase", "(ClipSleeveLength - ClipSleeveHeight) / 2", "Sleeve end to the clips: the clips sit in the middle of the sleeve")
 derived("SmallThickness", "MastSocket + 2 * SmallWall", "Length of the mast holes")
-derived("SmallHoleAX", "SmallThickness / 2 + SmallHoleA / 2", "Socket axis to the hole axis")
-derived("SmallHoleBX", "SmallHoleAX + SmallHoleA / 2 + SmallWall + SmallHoleB / 2")
-derived("SmallHoleCX", "SmallHoleBX + SmallHoleB / 2 + SmallWall + SmallHoleC / 2")
+derived("SmallHoleX", "SmallThickness / 2 + SmallHoleC / 2", "Socket axis to the row of holes. The row is parallel to the boom")
+derived("SmallHoleAY", "SmallWall + SmallHoleA / 2", "Side face to the hole axis, along the boom")
+derived("SmallHoleCY", "MastAdapterWidth - SmallWall - SmallHoleC / 2")
+derived("SmallHoleBY", "(SmallHoleAY + SmallHoleA / 2 + SmallHoleCY - SmallHoleC / 2) / 2", "In the middle between the two other holes")
 derived("Spigot", "ClipBoomWidth - 2 * BoomWall - SpigotClearance", "Spigot width")
 derived("JoinerLength", "AdapterSeat + 2 * SpigotLength")
 NAMES = sorted(P.PropertiesList, key=len, reverse=True)
@@ -437,18 +436,13 @@ mast = cut("MastAdapter", rbox("MastBlock", f"{x0} + MastHoleDX + MastHoleD / 2 
                                f"-{x0}", f"-{MW} / 2", f"-{MT} / 2"), tools)
 
 # ---- MastAdapterSmall: light accessory for thin mast tips, same socket ----------------
-ST, SA, SF = "SmallThickness", "SmallArmWidth", "SmallFillet"
+# The holes lie beside each other along the boom, so each mast stands equally close to the boom.
+ST = "SmallThickness"
 tools = mast_socket("Small")
 for h in "ABC":
-    tools.append(cyl("SmallHoleCut" + h, "SmallHole" + h, ST + " + 2 mm", f"SmallHole{h}X", z=f"-{ST} / 2 - 1 mm"))
-for t, sg in (("A", ""), ("B", "-")):
-    tools.append(cyl("SmallFilletCut" + t, f"2 * {SF}", ST + " + 2 mm", f"{ST} / 2 + {SF}", f"{sg}({SA} / 2 + {SF})", f"-{ST} / 2 - 1 mm"))
-small = cut("MastAdapterSmall", fuse("SmallBody", [
-    rbox("SmallSocketBlock", ST, MW, ST, "3 mm", f"-{ST} / 2", f"-{MW} / 2", f"-{ST} / 2"),
-    # the web fills the corner between block and arm; the fillet cylinders cut it round
-    box("SmallWeb", f"{SF} + 3 mm", f"{SA} + 2 * {SF}", ST, f"{ST} / 2 - 3 mm", f"-{SA} / 2 - {SF}", f"-{ST} / 2"),
-    box("SmallArm", "SmallHoleCX + 1 mm", SA, ST, "-1 mm", f"-{SA} / 2", f"-{ST} / 2"),
-    cyl("SmallArmEnd", SA, ST, "SmallHoleCX", z=f"-{ST} / 2")]), tools)
+    tools.append(cyl("SmallHoleCut" + h, "SmallHole" + h, ST + " + 2 mm", "SmallHoleX", f"SmallHole{h}Y - {MW} / 2", f"-{ST} / 2 - 1 mm"))
+small = cut("MastAdapterSmall", rbox("SmallBlock", f"{ST} / 2 + SmallHoleX + SmallHoleC / 2 + SmallWall", MW, ST, "3 mm",
+                                     f"-{ST} / 2", f"-{MW} / 2", f"-{ST} / 2"), tools)
 
 # ---- DrillJig: wire hole in a spreader tube, WireHoleMargin from the tube end ----------
 # The tube goes in up to the end wall. Drill down through the guide. The guide hole is blind: under
