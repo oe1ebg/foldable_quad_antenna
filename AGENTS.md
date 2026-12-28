@@ -12,6 +12,7 @@ The design is a draft: nothing has been printed or measured. Do not present mode
 
 - `just init`, then `just export-list`, `just export <name>`, `just export-all`: exports through `freecad-tools`. They need FreeCAD 1.1. Output goes to `prints/` (3MF, STL) and `docs/` (PDF, BOM CSV), both git-ignored.
 - `just model`: rebuilds `Quad_OE1EBG.FCStd`. It needs the FreeCAD GUI binary; set `FREECAD_GUI_BINARY` if it is not at the macOS default. On a machine without a display use `xvfb-run`.
+- `just images`: renders pictures in `img/` from the FreeCAD file with `scripts/render_images.py`. Run it after `just model` when a part in a picture changed. `jig_preview` and `assembly_*` are not in the script yet.
 - `just simulate`: runs the NEC2 model for both bands.
 - `freecad_tools_version` in the `Justfile`, `pyproject.toml` and `.pre-commit-config.yaml` should move together.
 

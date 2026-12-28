@@ -19,7 +19,7 @@ All parts hold by friction. The antenna needs no screws, except the nut of the c
 
 Print `Quad_OE1EBG_tools.3mf` first.
 
-- **Rings:** push the three rings on your boom tube. The 8 mm ring has 0.1 mm grip, the 10 mm ring 0.3 mm and the 12 mm ring 0.5 mm. Choose the ring that needs a firm push and then does not move when you shake the boom. If it is the 10 mm ring, print the antenna plate as it is. If not, change `BoomGrip` in `scripts/build_quad.py` to its value.
+- **Rings:** push the three rings on your boom tube. The 18 mm ring has 0.1 mm grip, the 20 mm ring 0.3 mm and the 22 mm ring 0.5 mm. Choose the ring that needs a firm push and then does not move when you shake the boom. If it is the 20 mm ring, print the antenna plate as it is. If not, change `BoomGrip` in `scripts/build_quad.py` to its value. The ribs in a cross are longer than in a ring (23 mm against 8 to 11 mm at full height), so a cross holds harder than its ring.
 - **Tube width:** if your tube is not 15.5 mm wide, set `ClipBoomWidth` first and print the rings again.
 - **Tube wall:** measure it. The joiner assumes 1.5 mm (`BoomWall`).
 - **Socket holes:** the BNC D-hole (9.2 mm, flat 4.0 mm from the centre) is the one of the Moxon kit. The 16.2 mm hole for SO-239 and N comes from the 5/8 inch-24 thread, not from a datasheet. Compare both with your socket (`BncHole`, `BncFlat`, `BigHole`).
@@ -90,11 +90,13 @@ Each spreader gets a 3.2 mm wire hole 8 mm from each end. The driven feed spread
 | Director 1, from the inner end of the front piece | 87 mm | 22 mm |
 | Director 2, from the inner end of the front piece | 369 mm | 179 mm |
 
-2. Push each cross on once, straight, and leave it there. The loop is 18 mm from the sleeve end that has no clip slots, so that sleeve end goes 18 mm before the mark. The clip slots point to the front on all crosses.
+2. Push each cross on once, straight, and leave it there. The first 2 mm of the sleeve have no friction ribs: put the cross on the boom, line it up, then push it over the rounded rib ends. The loop is 18 mm from the sleeve end that has no clip slots, so that sleeve end goes 18 mm before the mark. The clip slots point to the front on all crosses.
 3. SO-239/N version: put the `DrivenCross` at the driven position, with the socket towards the reflector.
 4. Push the `BoomJoiner` into the rear piece, put the `MastAdapter` on its middle square, and push the front piece on.
 
 If a cross gets loose later, two turns of PVC tape on the boom under it make it tight again.
+
+![Clip cross cut open: the friction ribs start inside the sleeve and have rounded ends](img/rib_preview.png)
 
 ![Boom joint with mast adapter, driven cross and coax](img/assembly_detail.png)
 

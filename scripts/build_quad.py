@@ -41,6 +41,8 @@ length("BoomClearance", 0.4, "Fit", "PlugCross only: total play between boom and
 length("ClipPlay", 0.3, "Fit", "ClipCross bore is this much wider than the boom")
 length("BoomGrip", 0.3, "Fit", "The crush ribs in the ClipCross bore press this deep into the boom fit. Larger holds harder")
 length("RibRadius", 1, "Fit", "Radius of the round crush ribs")
+length("RibInset", 2, "Fit", "Sleeve end to the start of the crush ribs. The boom enters and aligns here before it meets the ribs")
+length("RibLead", 4, "Fit", "Length of the rounded rib ends. Longer makes the start softer and the grip shorter")
 length("ClipSleeveLength", 34, "Clip", "Length of the closed sleeve on the boom. Longer tilts less")
 length("SpigotGrip", 0.5, "Fit", "Joiner prongs are this much wider than the boom tube inside. Larger holds harder")
 length("SpreaderClearance", 0.1, "Fit", "Added to the spreader diameter")
@@ -232,12 +234,25 @@ RY45 = App.Rotation(V(0, 1, 0), -45)
 
 
 def ribs(tag, grip, h):
-    """Round crush ribs on the two walls away from the clips. They press the boom against the other two walls."""
-    c = f"-(ClipBore / 2 + RibRadius - ClipPlay - ({grip}))"
+    """Round crush ribs on the two walls away from the clips. They press the boom against the other two walls.
+    They start RibInset inside both sleeve ends and rise out of the wall as half ellipsoids, so that the
+    boom aligns first and then slides onto them. The slope is less than 45 degrees and prints without supports."""
+    p = f"(ClipPlay + ({grip}))"                       # rib height above the wall
+    c = f"-(ClipBore / 2 + RibRadius - {p})"
+    # the ellipsoid leaves the wall at this distance from its centre
+    rise = f"(RibLead * sqrt(1 - pow(1 - {p} / RibRadius; 2)))"
     out = []
     for i, e in enumerate(("ClipBoomWidth / 4", "-ClipBoomWidth / 4")):
-        out.append(cyl(f"{tag}RibX{i}", "2 * RibRadius", h, c, e))
-        out.append(cyl(f"{tag}RibY{i}", "2 * RibRadius", h, e, c))
+        for axis, x, y in (("X", c, e), ("Y", e, c)):
+            t = f"{tag}Rib{axis}{i}"
+            out.append(cyl(t, "2 * RibRadius", f"{h} - 2 * (RibInset + {rise})", x, y, f"RibInset + {rise}"))
+            for end, z in (("Bottom", f"RibInset + {rise}"), ("Top", f"{h} - RibInset - {rise}")):
+                o = doc.addObject("Part::Ellipsoid", t + end)
+                o.setExpression("Radius1", q("RibLead"))       # along the boom
+                o.setExpression("Radius2", q("RibRadius"))
+                o.setExpression("Radius3", q("RibRadius"))
+                place(o, x, y, z)
+                out.append(o)
     return out
 
 
@@ -305,8 +320,9 @@ driven = clipcross("DrivenCross", "Drv", [
         "FeedFloor + BigChamberDepth - 5 mm", XP)])
 
 # ---- FitRings: three test rings, the taller the tighter ---------------------------
+# Same rib ends as in the crosses. The rings are high enough to keep 7 to 11 mm of full rib.
 rings = []
-for i, (dg, h) in enumerate((("- 0.2 mm", "8 mm"), ("", "10 mm"), ("+ 0.2 mm", "12 mm"))):
+for i, (dg, h) in enumerate((("- 0.2 mm", "18 mm"), ("", "20 mm"), ("+ 0.2 mm", "22 mm"))):
     body = cut(f"FitRingCut{i + 1}", rbox(f"FitRingBody{i + 1}", so, so, h, "SleeveCorner", f"-{so} / 2", f"-{so} / 2"), [
         rbox(f"FitRingHole{i + 1}", "ClipBore", "ClipBore", h + " + 2 mm", "BoreCorner", "-ClipBore / 2", "-ClipBore / 2", "-1 mm"),
         box(f"FitRingDummy{i + 1}", "1 mm", "1 mm", "1 mm", z="-5 mm")])
