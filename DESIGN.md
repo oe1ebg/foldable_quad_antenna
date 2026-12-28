@@ -18,9 +18,22 @@ Diamond loops, fed at a side corner, direct 50 ohm feed, one antenna per band.
 - **70 cm driven loop:** it is 10 mm shorter than the ideal model asks for, because the two wire ends in the feed box add inductance.
 - **Tolerance on 2 m:** random errors of 5 mm in loop length and position keep the SWR at 1.5 or lower. Dimensions for bare wire do not work on insulated wire.
 - **Not modelled:** the PVC tubes and printed parts near the wire, and the socket, plug and thin coax of the SO-239/N version.
-- **Choke:** at the feed box it changes the modelled gain by 0.05 dB or less, so the design has none.
+- **Choke:** the model shows no gain from a choke at the feed box, see [Coax route](#coax-route). The design has none.
 
-Coax that hangs down the mast is parallel to the field with vertical polarization. The model gives 5.6 to 8.7 dBi then, against 10.0 dBi without coax. Led 30 cm behind the reflector it has little effect. Horizontal polarization is not affected.
+### Coax route
+
+The coax goes through the clips of the driven and the reflector cross, hangs down about 10 cm behind the reflector, and slopes to the mast below the loops. `simulation/coax_nec.py` models the outside of the shield as a wire, for 0.5 to 6 m of coax on the mast. The effect depends on that length, so the table gives the range. The SWR stays below 1.5 in all cases.
+
+| Vertical polarization | 2 m gain | 2 m front-to-back | 70 cm gain | 70 cm front-to-back |
+| --- | --- | --- | --- | --- |
+| No coax | 10.2 dBi | 19 dB | 9.8 to 9.9 dBi | 14 dB |
+| This route | 9.6 to 10.4 dBi | 13 dB or more | 9.4 to 10.2 dBi | 13 dB or more |
+| Along the boom and straight down at the mast | 9.2 to 10.4 dBi | 18 dB or more | 9.0 to 10.0 dBi | 14 dB or more |
+
+- With a perfect choke at the feed, this route can lose more: down to 9.3 dBi on 2 m and 8.8 dBi on 70 cm.
+- With horizontal polarization the gain falls by about 0.2 dB at most.
+- An earlier version of this page gave a loss of 1.3 to 4.4 dB for coax at the mast. That was a model of a loose vertical wire, without the coax on the boom and the feed spreader. With them, the loss is 1 dB or less.
+- The model has no ground, no mast and an open coax end. A real coax ends at the radio, so treat the numbers as a guide.
 
 2 m and 70 cm loops on the same spreaders do not work: the model gave about 2 dBi on 70 cm.
 
@@ -52,5 +65,5 @@ Estimates for the 2 m boom, held in the middle: the ends droop 5 mm, and 50 km/h
 - The tube wall and the holes for the BNC, SO-239 and N sockets are not measured.
 - The 2 m spreaders are up to 771 mm long, longer than the 60 cm goal for packed parts.
 - The 70 cm boom is two pieces. One piece was the goal, but it does not pass the mast adapter.
-- Nothing carries the coax behind the reflector.
+- Nothing holds the coax at a distance behind the reflector. It bends down by its own weight.
 - The maker of the Spiderbeam 10 m mini pole allows 800 g only 2 to 3 segments below the tip.

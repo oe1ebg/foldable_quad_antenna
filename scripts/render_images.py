@@ -28,7 +28,7 @@ def part(name):
     return s
 
 
-def render(name, items, eye, target, angle, size=(1600, 1000), up=V(0, 0, 1)):
+def render(name, items, eye, target, angle, size=(1600, 1000), up=V(0, 0, 1), edges=True):
     """items: (shape, color). Camera at eye, looking at target, vertical opening angle in degrees."""
     if ONLY and name not in ONLY:
         return
@@ -37,7 +37,7 @@ def render(name, items, eye, target, angle, size=(1600, 1000), up=V(0, 0, 1)):
         o = doc.addObject("Part::Feature", "Item")
         o.Shape = shape
         v = o.ViewObject
-        v.ShapeColor, v.DisplayMode, v.Deviation, v.AngularDeflection = color, "Flat Lines", 0.05, 10
+        v.ShapeColor, v.DisplayMode, v.Deviation, v.AngularDeflection = color, "Flat Lines" if edges else "Shaded", 0.05, 10
         v.LineWidth, v.LineColor = 1, (0.15, 0.15, 0.15)
     doc.recompute()
     view = Gui.getDocument(doc.Name).activeView()
@@ -85,6 +85,21 @@ try:
     render("mast_adapters", [(at(part("MastAdapter"), 0, 0, 12.6), ORANGE),
                              (at(part("MastAdapterSmall"), 0, -55, g("SmallThickness") / 2), BLUE)],
            V(-90, -260, 210), V(38, -24, 10), 24, (1400, 800))
+
+    # ---- the 2 m assembly: boom along X, reflector at low X, mast down
+    asm = src.getObject("Antenna2m")
+    COLORS = {"BoomTubes": GREY, "Diagonals": (0.93, 0.93, 0.93), "WireLoops": (0.95, 0.75, 0.05),
+              "BncSocketAndPlug": (0.7, 0.7, 0.72), "Coax": (0.1, 0.1, 0.1), "Mast": (0.35, 0.35, 0.38)}
+    scene = {o.Name: (Part.getShape(asm, o.Name + "."), COLORS.get(o.Name, ORANGE)) for o in asm.Group}
+    O = asm.Placement.Base                                                 # rear boom end
+    whole = list(scene.values())
+    render("assembly_preview", whole, O + V(-2100, -2700, 900), O + V(440, 0, -470), 27, (1200, 1400), edges=False)
+    render("assembly_detail", whole, O + V(-60, -760, 330), O + V(270, 0, 0), 38, edges=False)
+    c = O + V(325, 0, 0)
+    render("coax_clip", whole, c + V(200, -270, 150), c + V(12, 0, 14), 32, (1400, 1000), edges=False)
+    feed = [v for k, v in scene.items() if k != "FeedLid_"]
+    f = scene["FeedBox_"][0].BoundBox.Center
+    render("assembly_feed", feed, f + V(-260, -110, 120), f + V(-5, -25, 0), 26, edges=False)
 
 except Exception:
     traceback.print_exc()      # FreeCAD stays open after an error, so report it and quit

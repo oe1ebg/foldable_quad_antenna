@@ -117,7 +117,7 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
 2. Lead both wire ends through the 3.2 mm holes into the well. Tie a knot or put a small cable tie on each end, so that the loop does not pull on the solder joints.
 3. Lead the ends about 15 mm up into the chamber.
 
-**BNC:** put the socket into the D-hole and tighten the nut. Solder one wire end to the centre pin and the other to the ground tag. Press the lid in. The coax runs along the feed spreader to the boom.
+**BNC:** put the socket into the D-hole and tighten the nut. Solder one wire end to the centre pin and the other to the ground tag. Press the lid in. Tape the coax to the reflector side of the feed spreader.
 
 **SO-239 or N:** these sockets are too heavy for the end of a 7 mm tube, so they sit in the `DrivenCross` on the boom.
 
@@ -129,10 +129,17 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
 
 ## 8. Set up
 
+![The coax goes over the front of the driven cross and back through its clip](img/coax_clip.png)
+
 1. Push the boom pieces together with the mast adapter between them. For the other polarization, pull the front piece off, turn the adapter 90 degrees and push the piece back.
 2. Put each loop over the boom end. Press the lower diagonal into its clip, then the upper one. On the driven element the feed spreader is the lower one. A ring of tape on each side of the clip stops the tube from sliding.
-3. Press the coax into the V-slots of the crosses. They hold coax from 5 to 7 mm.
-4. Lead the coax along the boom to the reflector, then in a slope back and down to the mast. Do not let it hang down at the mast: with vertical polarization the model then loses 1.3 to 4.4 dB.
+3. Lay the coax. The V-slots of the crosses hold coax from 5 to 7 mm.
+   - BNC version: lead the coax from the feed spreader in a loose loop over the front of the driven cross (about 6 cm high), and press it into the V-slot of that cross from the front. The bend radius in the drawing is 25 mm.
+   - SO-239/N version: the coax starts at the socket on the driven cross.
+   - Lead it along the boom to the reflector cross and press it into the V-slot there.
+   - Let it hang down behind the reflector, about 10 cm away from the loop.
+   - Below the loops, lead it in a slope to the mast and tape it there: about 1.2 m below the boom for 2 m, 0.5 m for 70 cm. Leave it slack, so that it does not pull on the boom. From there it goes down the mast.
+4. For horizontal polarization the same route works. The model shows less effect of the coax there.
 5. On the Spiderbeam 10 m mini pole use the 20 mm hole, or the 15 mm hole in calm weather. Do not use the 8 and 10 mm holes for the 2 m quad. Guy the pole just below the antenna in wind.
 6. The `MastAdapterSmall` is for thin mast tips with the 70 cm antenna. Do not put the 2 m quad on such a tip: for the 2 m quad this guide uses 15 mm or thicker. The holes have the nominal size without play, like those of the `MastAdapter`. Printed holes often come out narrower, so open them with a drill of 5, 6 or 7 mm if the mast does not go in.
 

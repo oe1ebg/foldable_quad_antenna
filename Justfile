@@ -35,3 +35,4 @@ export-list:
 # run the NEC2 model for both bands
 simulate:
     cd simulation && uv run --group simulation python assembly_nec.py 2m 70
+    cd simulation && uv run --group simulation python coax_nec.py 2m 70

@@ -503,6 +503,8 @@ zl, zh = g("ClipBase") + g("ClipLowZ"), g("ClipBase") + g("ClipHighZ")
 rt, rw = g("SpreaderDiameter") / 2, 1.3
 seat = g("AdapterSeat")
 zmast = HALF + seat / 2
+COAX_AT_MAST = 1200                       # the coax reaches the mast this far below the boom, mm
+MAST_LENGTH = 1450                        # mast shown below the boom, mm
 
 
 def rod(p1, p2, r, ri=0):
@@ -513,6 +515,23 @@ def rod(p1, p2, r, ri=0):
 
 def path(points, r):
     return [rod(a, b, r) for a, b in zip(points, points[1:])] + [Part.makeSphere(r, p) for p in points[1:-1]]
+
+
+def cable(points, r, bend):
+    """Round cable along a polyline whose corners are rounded with the given bend radius."""
+    edges, start = [], points[0]
+    for a, b, c in zip(points, points[1:], points[2:]):
+        u, v = (a - b).normalize(), (c - b).normalize()
+        angle = u.getAngle(v)                    # inner angle at the corner b
+        t = bend / math.tan(angle / 2)           # corner to the start of the arc
+        p1, p2 = b + u * t, b + v * t
+        mid = b + (u + v).normalize() * (bend / math.sin(angle / 2) - bend)
+        assert (p1 - start).dot(b - start) > 0 and t < (c - b).Length, "the cable corners are too close"
+        edges += [Part.LineSegment(start, p1).toShape(), Part.Arc(p1, mid, p2).toShape()]
+        start = p2
+    wire = Part.Wire(edges + [Part.LineSegment(start, points[-1]).toShape()])
+    ring = Part.Wire(Part.Circle(points[0], points[1] - points[0], r).toShape())
+    return wire.makePipeShell([ring], True, False)
 
 
 def square_tube(z0, length):
@@ -565,9 +584,14 @@ for i, (C, zp) in enumerate(zip(LOOPS, PLANES)):
                rod(V(xp - 1.5, off, zf), V(xp, off, zf), 7),
                rod(V(xp - 34, off, zf), V(xp - 1.5, off, zf), 7.25)]
         xc = -sov / 2 - 4.6                      # coax centre in the V-slots
-        coax = path([V(xp - 34, off, zf),
-                     V(45, off, zf), V(14, -sov / 2 - 14, zc - 8), V(xc, -14, zc - 30),
-                     V(xc, 0, zc - 60), V(xc, 0, -300), V(xc, -500, -300)], 2.5)
+        # Route: taped to the feed spreader, in a loop over the front of the driven cross, from the front
+        # through its clip, along the boom through the clip of the reflector cross, down behind the
+        # reflector, and below all loops to the mast. The mast is on the same side of the boom as the clips.
+        cr, zs = 2.5, zc + zl - rt - 2.6         # coax radius; coax axis beside the feed spreader
+        zfront, xmast, zcm = zc + 38, -g("MastHoleDX"), zmast - 10 - cr - 0.1
+        coax = [cable([V(xp - 34, off, zf), V(xp - 70, off, zf), V(xp - 120, off, zs), V(130, off, zs),
+                       V(95, off + 14, zs), V(xc, 63, zfront), V(xc, 0, zfront), V(xc, 0, -80), V(xc, -230, -100),
+                       V(xc, -420, -80), V(xmast, -COAX_AT_MAST, zcm), V(xmast, -MAST_LENGTH, zcm)], cr, 25)]
     else:
         tubes.append(rod(V(off - D / 2 - m, off, zc + zl), V(off + D / 2 + m, off, zc + zl), rt, rt - 1))
         wires += path([E, N, W_, S_, E], rw)
@@ -577,7 +601,7 @@ ref("Diagonals", tubes, (0.95, 0.95, 0.95))
 ref("WireLoops", wires, (0.95, 0.8, 0.1))
 ref("BncSocketAndPlug", bnc, (0.7, 0.7, 0.72))
 ref("Coax", coax, (0.1, 0.1, 0.1))
-ref("Mast", [rod(V(-g("MastHoleDX"), -700, zmast), V(-g("MastHoleDX"), 25, zmast), 10, 9)], (0.25, 0.25, 0.25))
+ref("Mast", [rod(V(-g("MastHoleDX"), -MAST_LENGTH, zmast), V(-g("MastHoleDX"), 25, zmast), 10, 9)], (0.25, 0.25, 0.25))
 link("BoomJoiner_", joiner, App.Placement(V(0, 0, zmast), App.Rotation(V(0, 1, 0), -90)))
 mm = App.Matrix(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, zmast, 0, 0, 0, 1)
 link("MastAdapter_", mast, App.Placement(mm))
