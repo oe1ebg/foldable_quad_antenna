@@ -9,17 +9,42 @@ dimensions from the values in build_quad.py, so nothing depends on edge or verte
 """
 import math
 import os
-from html import escape
 import FreeCAD as App
 import Part
 import TechDraw
 from FreeCAD import Vector as V
+from matplotlib import get_data_path          # matplotlib and its fonts come with FreeCAD
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextPath
 
-W, H = 297, 210                       # A4 landscape, mm
+W, H, MARGIN = 297, 210, 5            # A4 landscape, mm
+REGULAR, BOLD = (FontProperties(fname=os.path.join(get_data_path(), "fonts", "ttf", f)) for f in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"))
 BLUE, GREY = "#0b57a4", "#555555"
 NAMES = ("Reflector", "Driven element", "Director 1", "Director 2")
 BANDS = {"2m": "2 m", "70cm": "70 cm"}
 SOCKETS = {"BNC": "BNC", "SO239": "SO-239 or N"}
+
+
+
+def glyphs(s, size, bold):
+    return TextPath((0, 0), s, size=size, prop=BOLD if bold else REGULAR)
+
+
+def text_width(s, size, bold=False):
+    return glyphs(s, size, bold).get_extents().x1
+
+
+def outline(s, size, bold, x, y):
+    """SVG path of a line of text that starts at (x, y)."""
+    out = []
+    for points, code in glyphs(s, size, bold).iter_segments():
+        if code == TextPath.CLOSEPOLY:
+            out.append("Z")
+        else:
+            q = zip(points[::2], points[1::2])
+            out.append({TextPath.MOVETO: "M", TextPath.LINETO: "L", TextPath.CURVE3: "Q", TextPath.CURVE4: "C"}[code]
+                       + " ".join(f"{(x + a) * 10:.1f} {(H - y - b) * 10:.1f}" for a, b in q))
+    return "".join(out)
 
 
 class View:
@@ -60,7 +85,7 @@ class Page:
         d = "M" + "L".join(" ".join(self.xy(q)) for q in points)
         self.svg.append(f'<path d="{d}" fill="none" stroke="black" stroke-width="{width * 10:.1f}" stroke-linecap="round" stroke-linejoin="round"/>')
 
-    # ---- drawing helpers, all in mm with y upwards. The SVG uses 0.1 mm, because Qt rounds font sizes to whole units.
+    # ---- drawing helpers, all in mm with y upwards. The SVG uses 0.1 mm.
     @staticmethod
     def xy(p):
         return f"{p[0] * 10:.1f}", f"{(H - p[1]) * 10:.1f}"
@@ -80,11 +105,14 @@ class Page:
         self.svg.append('<polygon points="%s" fill="%s"/>' % (" ".join(",".join(self.xy(q)) for q in pts), color))
 
     def text(self, x, y, s, size=3.2, anchor="start", color="black", bold=False, turn=0):
+        """Text as outlines, so that a sheet looks the same on a machine with other fonts."""
         px, py = self.xy((x, y))
-        style = (f'font-size="{size * 10:g}" text-anchor="{anchor}" fill="{color}" font-family="osifont, sans-serif"'
-                 + (' font-weight="bold"' if bold else "") + (f' transform="rotate({-turn} {px} {py})"' if turn else ""))
+        rotate = f' transform="rotate({-turn} {px} {py})"' if turn else ""
         for i, row in enumerate(s.split("\n")):
-            self.svg.append(f'<text x="{px}" y="{float(py) + i * size * 13.5:.1f}" {style}>{escape(row)}</text>')
+            width = text_width(row, size, bold)
+            x0, y0 = x - {"start": 0, "middle": 0.5, "end": 1}[anchor] * width, y - i * size * 1.35
+            assert turn or (MARGIN <= x0 and x0 + width <= W - MARGIN), f"{self.name}: text runs off the page: {row}"
+            self.svg.append(f'<path d="{outline(row, size, bold, x0, y0)}" fill="{color}"{rotate}/>')
 
     def arrow(self, a, b, color=BLUE, width=0.5, size=3.5):
         self.line(a, b, color, width)
@@ -94,7 +122,7 @@ class Page:
         """Text with a leader line to the target. (x, y) is the start of the text's first line."""
         rows = s.split("\n")
         self.text(x, y, s, size, anchor)
-        w = max(map(len, rows)) * size * 0.55                    # estimated width of the text
+        w = max(text_width(row, size) for row in rows)
         x0 = x - {"start": 0, "middle": w / 2, "end": w}[anchor]
         y0, y1 = y - (len(rows) - 1) * size * 1.35 - 1.2, y + size
         if target[0] < x0 - 3:
