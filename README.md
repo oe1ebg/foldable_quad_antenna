@@ -19,7 +19,7 @@ A lightweight 4-element quad (reflector, driven element, two directors) for SOTA
 
 ## Print files
 
-Each file is one plate for a 180 x 180 mm bed with all printed parts of one antenna, including the mast adapter. Get them from the [releases](https://github.com/oe1ebg/foldable_quad_antenna/releases), or make them with `just export-all`.
+Each antenna file is one plate for a 180 x 180 mm bed with all printed parts of one antenna, including the mast adapter. Get them from the [releases](https://github.com/oe1ebg/foldable_quad_antenna/releases), or make them with `just export-all`.
 
 | File | Antenna | Coax socket |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ Each file is one plate for a 180 x 180 mm bed with all printed parts of one ante
 | `Quad_OE1EBG_2m_SO239.3mf` | 2 m | SO-239 or N on the boom |
 | `Quad_OE1EBG_70cm_BNC.3mf` | 70 cm | BNC at the loop corner |
 | `Quad_OE1EBG_70cm_SO239.3mf` | 70 cm | SO-239 or N on the boom. Use N: SO-239 is a poor match at 430 MHz. |
+| `Quad_OE1EBG_mast_adapter_small.3mf` | accessory, for 70 cm | Light mast adapter with holes of 5, 6 and 7 mm |
 | `Quad_OE1EBG_tools.3mf` | both | Fit test rings and drill jigs. Print this first. |
 
 Both bands use the same printed parts, so the 2 m and 70 cm files with the same socket differ only in name. The bill of materials differs. Print settings are in [`INSTRUCTIONS.md`](INSTRUCTIONS.md).

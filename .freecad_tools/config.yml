@@ -8,8 +8,8 @@
 # "position" is added to the place of the part in the FreeCAD document. STL files are named after
 # the body label.
 #
-# freecad_tools writes the BOM only for exports with a "techdraw" section. The model has no
-# TechDraw pages, so the PDF holds the BOM and the instructions.
+# The PDF of an antenna export holds its five drawing sheets (scripts/drawing_pages.py), the BOM and
+# the instructions. freecad_tools writes the BOM only for exports with a "techdraw" section.
 export:
   - name: Quad_OE1EBG_2m_BNC
     source: Quad_OE1EBG.FCStd
@@ -35,8 +35,9 @@ export:
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
-    techdraw_source: all
+    techdraw_source: config
     techdraw:
+      pages: [Overview_2m, Boom_2m, Elements_2m, Feed_BNC, Coax_2m_BNC]
       output_dir: docs
       format: pdf
       instructions: INSTRUCTIONS.md
@@ -72,8 +73,9 @@ export:
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
-    techdraw_source: all
+    techdraw_source: config
     techdraw:
+      pages: [Overview_2m, Boom_2m, Elements_2m, Feed_SO239, Coax_2m_SO239]
       output_dir: docs
       format: pdf
       instructions: INSTRUCTIONS.md
@@ -107,8 +109,9 @@ export:
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
-    techdraw_source: all
+    techdraw_source: config
     techdraw:
+      pages: [Overview_70cm, Boom_70cm, Elements_70cm, Feed_BNC, Coax_70cm_BNC]
       output_dir: docs
       format: pdf
       instructions: INSTRUCTIONS.md
@@ -144,8 +147,9 @@ export:
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
-    techdraw_source: all
+    techdraw_source: config
     techdraw:
+      pages: [Overview_70cm, Boom_70cm, Elements_70cm, Feed_SO239, Coax_70cm_SO239]
       output_dir: docs
       format: pdf
       instructions: INSTRUCTIONS.md
@@ -171,6 +175,18 @@ export:
       - body: DrillJig
         position: [120, 9, 0]
     output: prints/Quad_OE1EBG_tools.3mf
+    template: .freecad_tools/template_print_settings.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+
+  # Accessory for thin mast tips (5, 6 and 7 mm holes). It replaces the MastAdapter on the joiner.
+  - name: Quad_OE1EBG_mast_adapter_small
+    source: Quad_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: MastAdapterSmall
+        position: [126, -20, 0]
+    output: prints/Quad_OE1EBG_mast_adapter_small.3mf
     template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl

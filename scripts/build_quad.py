@@ -24,6 +24,9 @@ def length(name, value, group, tip=""):
     setattr(P, name, value)
 
 
+g = lambda n: getattr(P, n).Value
+
+
 def derived(name, expr, tip=""):
     P.addProperty("App::PropertyLength", name, "Derived", tip)
     P.setExpression(name, expr)
@@ -41,6 +44,8 @@ length("BoomClearance", 0.4, "Fit", "PlugCross only: total play between boom and
 length("ClipPlay", 0.3, "Fit", "ClipCross bore is this much wider than the boom")
 length("BoomGrip", 0.3, "Fit", "The crush ribs in the ClipCross bore press this deep into the boom fit. Larger holds harder")
 length("RibRadius", 1, "Fit", "Radius of the round crush ribs")
+length("RibInset", 2, "Fit", "Sleeve end to the start of the crush ribs. The boom enters and aligns here before it meets the ribs")
+length("RibLead", 4, "Fit", "Length of the rounded rib ends. Longer makes the start softer and the grip shorter")
 length("ClipSleeveLength", 34, "Clip", "Length of the closed sleeve on the boom. Longer tilts less")
 length("SpigotGrip", 0.5, "Fit", "Joiner prongs are this much wider than the boom tube inside. Larger holds harder")
 length("SpreaderClearance", 0.1, "Fit", "Added to the spreader diameter")
@@ -74,6 +79,10 @@ length("MastHoleAX", 20.5, "MastAdapter", "Socket axis to the hole axis")
 length("MastHoleBX", 37.5, "MastAdapter")
 length("MastHoleCX", 57.5, "MastAdapter")
 length("MastHoleDX", 82.5, "MastAdapter")
+length("SmallHoleA", 5, "MastAdapterSmall", "Nominal size without play, like the holes of the MastAdapter")
+length("SmallHoleB", 6, "MastAdapterSmall")
+length("SmallHoleC", 7, "MastAdapterSmall")
+length("SmallWall", 3, "MastAdapterSmall", "Wall around the socket and between the holes")
 length("TipSocketDepth", 15, "Feed")
 length("BncHole", 9.2, "Feed", "D-hole of the BNC panel socket, same as in the Moxon feed")
 length("BncFlat", 4, "Feed", "Hole centre to the flat of the D-hole")
@@ -129,6 +138,11 @@ derived("ClipHighZ", "ClipLowZ + SpreaderDiameter + StackGap")
 derived("ClipJawTop", "0.45 * Bore", "Jaw height above the tube centre")
 derived("ClipSleeveHeight", "ClipHighZ + ClipJawTop")
 derived("ClipBase", "(ClipSleeveLength - ClipSleeveHeight) / 2", "Sleeve end to the clips: the clips sit in the middle of the sleeve")
+derived("SmallThickness", "MastSocket + 2 * SmallWall", "Length of the mast holes")
+derived("SmallHoleX", "SmallThickness / 2 + SmallHoleC / 2", "Socket axis to the row of holes. The row is parallel to the boom")
+derived("SmallHoleAY", "SmallWall + SmallHoleA / 2", "Side face to the hole axis, along the boom")
+derived("SmallHoleCY", "MastAdapterWidth - SmallWall - SmallHoleC / 2")
+derived("SmallHoleBY", "(SmallHoleAY + SmallHoleA / 2 + SmallHoleCY - SmallHoleC / 2) / 2", "In the middle between the two other holes")
 derived("Spigot", "ClipBoomWidth - 2 * BoomWall - SpigotClearance", "Spigot width")
 derived("JoinerLength", "AdapterSeat + 2 * SpigotLength")
 NAMES = sorted(P.PropertiesList, key=len, reverse=True)
@@ -232,12 +246,25 @@ RY45 = App.Rotation(V(0, 1, 0), -45)
 
 
 def ribs(tag, grip, h):
-    """Round crush ribs on the two walls away from the clips. They press the boom against the other two walls."""
-    c = f"-(ClipBore / 2 + RibRadius - ClipPlay - ({grip}))"
+    """Round crush ribs on the two walls away from the clips. They press the boom against the other two walls.
+    They start RibInset inside both sleeve ends and rise out of the wall as half ellipsoids, so that the
+    boom aligns first and then slides onto them. The slope is less than 45 degrees and prints without supports."""
+    p = f"(ClipPlay + ({grip}))"                       # rib height above the wall
+    c = f"-(ClipBore / 2 + RibRadius - {p})"
+    # the ellipsoid leaves the wall at this distance from its centre
+    rise = f"(RibLead * sqrt(1 - pow(1 - {p} / RibRadius; 2)))"
     out = []
     for i, e in enumerate(("ClipBoomWidth / 4", "-ClipBoomWidth / 4")):
-        out.append(cyl(f"{tag}RibX{i}", "2 * RibRadius", h, c, e))
-        out.append(cyl(f"{tag}RibY{i}", "2 * RibRadius", h, e, c))
+        for axis, x, y in (("X", c, e), ("Y", e, c)):
+            t = f"{tag}Rib{axis}{i}"
+            out.append(cyl(t, "2 * RibRadius", f"{h} - 2 * (RibInset + {rise})", x, y, f"RibInset + {rise}"))
+            for end, z in (("Bottom", f"RibInset + {rise}"), ("Top", f"{h} - RibInset - {rise}")):
+                o = doc.addObject("Part::Ellipsoid", t + end)
+                o.setExpression("Radius1", q("RibLead"))       # along the boom
+                o.setExpression("Radius2", q("RibRadius"))
+                o.setExpression("Radius3", q("RibRadius"))
+                place(o, x, y, z)
+                out.append(o)
     return out
 
 
@@ -305,8 +332,9 @@ driven = clipcross("DrivenCross", "Drv", [
         "FeedFloor + BigChamberDepth - 5 mm", XP)])
 
 # ---- FitRings: three test rings, the taller the tighter ---------------------------
+# Same rib ends as in the crosses. The rings are high enough to keep 7 to 11 mm of full rib.
 rings = []
-for i, (dg, h) in enumerate((("- 0.2 mm", "8 mm"), ("", "10 mm"), ("+ 0.2 mm", "12 mm"))):
+for i, (dg, h) in enumerate((("- 0.2 mm", "18 mm"), ("", "20 mm"), ("+ 0.2 mm", "22 mm"))):
     body = cut(f"FitRingCut{i + 1}", rbox(f"FitRingBody{i + 1}", so, so, h, "SleeveCorner", f"-{so} / 2", f"-{so} / 2"), [
         rbox(f"FitRingHole{i + 1}", "ClipBore", "ClipBore", h + " + 2 mm", "BoreCorner", "-ClipBore / 2", "-ClipBore / 2", "-1 mm"),
         box(f"FitRingDummy{i + 1}", "1 mm", "1 mm", "1 mm", z="-5 mm")])
@@ -358,7 +386,8 @@ lid = cut("FeedLid", fuse("FeedLidBody", [
 
 # ---- ConnectorLid: lid of the DrivenCross chamber -----------------------------
 connlid = fuse("ConnectorLid", [
-    rbox("ConnLidPlate", bo, bo, "1.6 mm", "BoxCorner + FeedWall", y=f"-{bo} / 2"),
+    # 0.7 mm narrower on two sides: the chamber reaches 0.5 mm into the sleeve, which stands higher than the lid
+    rbox("ConnLidPlate", bo, f"{bo} - 1.4 mm", "1.6 mm", "BoxCorner + FeedWall", y=f"-{bo} / 2 + 0.7 mm"),
     rbox("ConnLidPlug", "BigChamber - LidClearance", "BigChamber - LidClearance", "2.5 mm", "BoxCorner",
          "FeedWall + LidClearance / 2", "-(BigChamber - LidClearance) / 2", "1.5 mm")])
 
@@ -389,15 +418,32 @@ joiner = cut("BoomJoiner", fuse("JoinerSolid", solids), holes)
 # Same socket and hole sizes as the MastAdapter of the Moxon kit.
 MS, MR, MT, MW = "MastSocket", "MastSocketCorner", "MastAdapterThickness", "MastAdapterWidth"
 x0 = "(MastSocket / 2 + 5 mm)"
-tools = [box("MastSocketA", MS, MW + " + 2 mm", f"{MS} - 2 * {MR}", f"-{MS} / 2", f"-{MW} / 2 - 1 mm", f"-{MS} / 2 + {MR}"),
-         box("MastSocketB", f"{MS} - 2 * {MR}", MW + " + 2 mm", MS, f"-{MS} / 2 + {MR}", f"-{MW} / 2 - 1 mm", f"-{MS} / 2")]
-for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-    tools.append(cyl(f"MastSocketCorner{i}", f"2 * {MR}", MW + " + 2 mm", f"{'' if sx > 0 else '-'}({MS} / 2 - {MR})",
-                     f"-{MW} / 2 - 1 mm", f"{'' if sz > 0 else '-'}({MS} / 2 - {MR})", YP))
+
+
+def mast_socket(t):
+    """The square hole for the joiner middle, along Y."""
+    out = [box(t + "SocketA", MS, MW + " + 2 mm", f"{MS} - 2 * {MR}", f"-{MS} / 2", f"-{MW} / 2 - 1 mm", f"-{MS} / 2 + {MR}"),
+           box(t + "SocketB", f"{MS} - 2 * {MR}", MW + " + 2 mm", MS, f"-{MS} / 2 + {MR}", f"-{MW} / 2 - 1 mm", f"-{MS} / 2")]
+    for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        out.append(cyl(f"{t}SocketCorner{i}", f"2 * {MR}", MW + " + 2 mm", f"{'' if sx > 0 else '-'}({MS} / 2 - {MR})",
+                       f"-{MW} / 2 - 1 mm", f"{'' if sz > 0 else '-'}({MS} / 2 - {MR})", YP))
+    return out
+
+
+tools = mast_socket("Mast")
 for h in "ABCD":
     tools.append(cyl("MastHoleCut" + h, "MastHole" + h, MT + " + 2 mm", f"MastHole{h}X", z=f"-{MT} / 2 - 1 mm"))
 mast = cut("MastAdapter", rbox("MastBlock", f"{x0} + MastHoleDX + MastHoleD / 2 + 4 mm", MW, MT, "5 mm",
                                f"-{x0}", f"-{MW} / 2", f"-{MT} / 2"), tools)
+
+# ---- MastAdapterSmall: light accessory for thin mast tips, same socket ----------------
+# The holes lie beside each other along the boom, so each mast stands equally close to the boom.
+ST = "SmallThickness"
+tools = mast_socket("Small")
+for h in "ABC":
+    tools.append(cyl("SmallHoleCut" + h, "SmallHole" + h, ST + " + 2 mm", "SmallHoleX", f"SmallHole{h}Y - {MW} / 2", f"-{ST} / 2 - 1 mm"))
+small = cut("MastAdapterSmall", rbox("SmallBlock", f"{ST} / 2 + SmallHoleX + SmallHoleC / 2 + SmallWall", MW, ST, "3 mm",
+                                     f"-{ST} / 2", f"-{MW} / 2", f"-{ST} / 2"), tools)
 
 # ---- DrillJig: wire hole in a spreader tube, WireHoleMargin from the tube end ----------
 # The tube goes in up to the end wall. Drill down through the guide. The guide hole is blind: under
@@ -415,7 +461,7 @@ jig = cut("DrillJig", rbox("JigBlock", "JigLength", "JigWidth", "JigHeight", "2 
 doc.recompute()
 bad = [o.Name for o in doc.Objects if not o.isValid()]
 print("objects", len(doc.Objects), "invalid", bad)
-ALL = [plug, clip, driven, feed, lid, connlid, joiner, mast, jig] + rings
+ALL = [plug, clip, driven, feed, lid, connlid, joiner, mast, small, jig] + rings
 for o in ALL:
     b = o.Shape.BoundBox
     print(o.Name, "valid", o.Shape.isValid(), "solids", len(o.Shape.Solids), "g PETG %.1f" % (o.Shape.Volume * 1.27e-3),
@@ -428,30 +474,29 @@ for o, (x, y) in zip([clip, driven, feed, lid, connlid, joiner, mast] + rings,
                      ((0, 0), (70, 0), (150, 0), (150, 45), (70, -95), (60, 75), (20, 120), (-50, -40), (-50, -10), (-50, 20))):
     o.Placement.Base = V(x, y, 7.5 if o is joiner else (12.6 if o is mast else 0))
 jig.Placement.Base = V(-50, 60, 0)
+small.Placement.Base = V(-50, 110, g("SmallThickness") / 2)
 printed = doc.addObject("App::DocumentObjectGroup", "PrintedParts")
 printed.addObjects([plug] + ALL[1:])
 doc.recompute()
 
-# ---- Assembly of the 2 m antenna: reference only, not for printing ------------------
-# Local frame: boom along Z, reflector at low Z. The feed diagonal is along X. The App::Part is
-# turned so that the boom is along world X and the mast is vertical.
+# ---- Assemblies: reference only, not for printing --------------------------------------
+# Local frame: boom along Z, reflector at low Z. The feed diagonal is along X. TURN brings the boom
+# to world X and the mast to the vertical.
 import math
 import Part
 
-# Wire loop lengths (reflector, driven, director 1, director 2), the two boom pieces (rear, front)
-# and the thin coax of the SO-239/N version, all in mm. The BOM sheets use both bands, the
-# assembly shows the 2 m antenna.
-ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), boom=(489, 489), coax=450),
-            "70cm": dict(loops=(718, 669, 657, 657), boom=(169, 199), coax=230)}
-LOOPS = ANTENNAS["2m"]["loops"]
-PLANES = (19, 343, 607, 989)              # loop positions from the rear boom end, mm
-HALF = ANTENNAS["2m"]["boom"][0]          # length of one boom half, mm
-g = lambda n: getattr(P, n).Value
+# Wire loop lengths (reflector, driven, director 1, director 2), loop positions from the rear boom end,
+# the two boom pieces (rear, front), the thin coax of the SO-239/N version, and the depth below the
+# boom at which the coax is taped to the mast, all in mm. The BOM sheets and the drawings use both bands.
+ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), planes=(19, 343, 607, 989), boom=(489, 489), coax=450, tape=110),
+            "70cm": dict(loops=(718, 669, 657, 657), planes=(19, 145, 222, 379), boom=(169, 199), coax=230, tape=110)}
+TURN = App.Rotation(V(1, 1, 1), 120)
 bwid, bwall, off, sov = g("ClipBoomWidth"), g("BoomWall"), g("ClipOffset"), g("ClipSleeveOuter")
 zl, zh = g("ClipBase") + g("ClipLowZ"), g("ClipBase") + g("ClipHighZ")
 rt, rw = g("SpreaderDiameter") / 2, 1.3
 seat = g("AdapterSeat")
-zmast = HALF + seat / 2
+COAX_R, COAX_BEND = 2.5, 25               # radius and bend radius of the coax, mm
+COAX_PATH = {}                            # corners of the coax per band and socket, filled by antenna()
 
 
 def rod(p1, p2, r, ri=0):
@@ -464,73 +509,109 @@ def path(points, r):
     return [rod(a, b, r) for a, b in zip(points, points[1:])] + [Part.makeSphere(r, p) for p in points[1:-1]]
 
 
+def cable(points, r, bend):
+    """Round cable along a polyline whose corners are rounded with the given bend radius."""
+    edges, start = [], points[0]
+    for a, b, c in zip(points, points[1:], points[2:]):
+        u, v = (a - b).normalize(), (c - b).normalize()
+        angle = u.getAngle(v)                    # inner angle at the corner b
+        t = bend / math.tan(angle / 2)           # corner to the start of the arc
+        p1, p2 = b + u * t, b + v * t
+        mid = b + (u + v).normalize() * (bend / math.sin(angle / 2) - bend)
+        assert (p1 - start).dot(b - start) > 0 and t < (c - b).Length, "the cable corners are too close"
+        edges += [Part.LineSegment(start, p1).toShape(), Part.Arc(p1, mid, p2).toShape()]
+        start = p2
+    wire = Part.Wire(edges + [Part.LineSegment(start, points[-1]).toShape()])
+    ring = Part.Wire(Part.Circle(points[0], points[1] - points[0], r).toShape())
+    return wire.makePipeShell([ring], True, False)
+
+
 def square_tube(z0, length):
     o = Part.makeBox(bwid, bwid, length, V(-bwid / 2, -bwid / 2, z0))
     return o.cut(Part.makeBox(bwid - 2 * bwall, bwid - 2 * bwall, length, V(-bwid / 2 + bwall, -bwid / 2 + bwall, z0)))
 
 
+def antenna(band, conn="BNC", mast_below=None):
+    """All parts of one antenna in the local frame: name -> (printed part or shape, placement, color)."""
+    ant = ANTENNAS[band]
+    rear, front = ant["boom"]
+    zmast, tape = rear + seat / 2, ant["tape"]
+    mast_below = mast_below or ant["loops"][0] * 0.177 + 150     # mast shown below the boom
+    big = conn == "SO239"
+    out, tubes, wires = {}, [], []
+    here = App.Placement()
+    m, fco = g("WireHoleMargin"), g("FeedCornerOffset")
+    for i, (C, zp) in enumerate(zip(ant["loops"], ant["planes"])):
+        zc = zp - (zl + zh) / 2                      # sleeve start, so that the loop is at zp
+        part = driven if big and i == 1 else clip
+        out[f"Cross{i + 1}"] = (part, App.Placement(V(0, 0, zc), App.Rotation()), None)
+        D = C * math.sqrt(2) / 4
+        E, N = V(off + D / 2, off, zc + zl), V(off, off + D / 2, zc + zh)
+        W_, S_ = V(off - D / 2, off, zc + zl), V(off, off - D / 2, zc + zh)
+        tubes.append(rod(S_ - V(0, m, 0), N + V(0, m, 0), rt, rt - 1))
+        wires += path([E, N, W_, S_, E], rw)
+        if i != 1:
+            tubes.append(rod(W_ - V(m, 0, 0), E + V(m, 0, 0), rt, rt - 1))
+            continue
+        # driven element: feed box on the +X end, turned so that the socket and the lid are on the reflector side
+        wb = g("Bore") + 2 * g("SocketWall")
+        xe = E.x - fco                               # tube end; the loop corner E is the centre of the feed box
+        tubes.append(rod(W_ - V(m, 0, 0), V(xe, off, zc + zl), rt, rt - 1))
+        fb = V(xe, off, zc + zl + wb / 2)
+        out["FeedBox_"] = (feed, App.Placement(fb, App.Rotation(V(1, 0, 0), 180)), None)
+        out["FeedLid_"] = (lid, App.Placement(V(E.x, off, fb.z - wb - 2 * g("BncRoom") - 1.6), App.Rotation()), None)
+        zf = fb.z - wb - g("BncRoom")                # BNC axis
+        xp = E.x - g("FeedPanel") - g("FeedFloor")   # outer face of the BNC wall
+        wires += [rod(E, V(E.x, E.y, zf), rw)]       # the two wire ends go up to the socket
+        # Coax: over the boom behind the driven cross, from the reflector side through its clip, along the
+        # boom to the mast, which is on the same side of the boom as the clips, and straight down.
+        xc, zs = -sov / 2 - 4.6, zc + zl - rt - 2.6  # axis in the V-slots; axis beside the feed spreader
+        xmast, zcm = -g("MastHoleDX"), zmast - 10 - COAX_R - 0.1
+        rest = [V(xc, 0, min(zc + 90, zmast - 21)), V(xmast, -tape * 0.7, zcm), V(xmast, -mast_below, zcm)]
+        if big:
+            bx = sov / 2 - 1 - (g("BigChamber") + 2 * g("FeedWall")) / 2      # axis of the socket
+            by = -sov / 2 - (g("BigChamber") + 2 * g("FeedWall")) / 2 + 0.5
+            out["ConnectorLid_"] = (connlid, App.Placement(
+                V(bx + (g("BigChamber") + 2 * g("FeedWall")) / 2, by, zc + g("FeedFloor") + g("BigChamberDepth") + 1.6),
+                App.Rotation(V(0, 1, 0), 180)), None)
+            plug = [rod(V(bx, by, zc - 12), V(bx, by, zc + 14), 7.9), rod(V(bx, by, zc - 35), V(bx, by, zc), 11)]
+            z1 = zc - 35
+            # back from the plug, in a turn of 25 mm radius beside the plug, and into the clip
+            points = [V(bx, by, z1), V(bx, by, z1 - 41), V(-56, by / 2, z1 - 41), V(-56, by / 2, zc - 36), V(xc, 0, zc - 4)] + rest
+            xa, xb = (34, 56) if band == "70cm" else (45, 80)
+            thin = [V(bx + 15, by, zc + 17.5), V(xa, by, zc + 8), V(xb, off, zs + 1), V(xp - 45, off, zs + 1),
+                    V(xp - 22, off, zf), V(xp + 6, off, zf)]
+            out["ThinCoax"] = (cable(thin, 1.3, 6), here, (0.55, 0.3, 0.1))
+        else:
+            plug = [rod(V(xp - 12, off, zf), V(xp + 14, off, zf), 4.7), rod(V(xp - 1.5, off, zf), V(xp, off, zf), 7),
+                    rod(V(xp - 34, off, zf), V(xp - 1.5, off, zf), 7.25)]
+            points = [V(xp - 34, off, zf)] + ([V(xp - 70, off, zf), V(xp - 120, off, zs), V(75, off, zs)] if band == "2m" else [V(66, off, zf)])
+            points += [V(32, 52, zc - 38), V(xc, 52, zc - 38), V(xc, 0, zc - 38)] + rest
+        out["SocketAndPlug"] = (Part.makeCompound(plug), here, (0.7, 0.7, 0.72))
+        COAX_PATH[band, conn] = points
+        out["Coax"] = (cable(points, COAX_R, COAX_BEND), here, (0.1, 0.1, 0.1))
+    out["BoomTubes"] = (Part.makeCompound([square_tube(0, rear), square_tube(rear + seat, front)]), here, (0.85, 0.85, 0.88))
+    out["Diagonals"] = (Part.makeCompound(tubes), here, (0.95, 0.95, 0.95))
+    out["WireLoops"] = (Part.makeCompound(wires), here, (0.95, 0.8, 0.1))
+    out["Mast"] = (rod(V(-g("MastHoleDX"), -mast_below, zmast), V(-g("MastHoleDX"), 25, zmast), 10, 9), here, (0.25, 0.25, 0.25))
+    out["BoomJoiner_"] = (joiner, App.Placement(V(0, 0, zmast), App.Rotation(V(0, 1, 0), -90)), None)
+    out["MastAdapter_"] = (mast, App.Placement(App.Matrix(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, zmast, 0, 0, 0, 1)), None)
+    return out
+
+
 asm = doc.addObject("App::Part", "Antenna2m")
 asm.Label = "Antenna 2 m (reference assembly)"
-
-
-def ref(name, shapes, color):
-    o = doc.addObject("Part::Feature", name)
-    o.Shape = Part.makeCompound(shapes)
-    asm.addObject(o)
-    if App.GuiUp:
-        o.ViewObject.ShapeColor = color
-    return o
-
-
-def link(name, target, placement):
-    o = doc.addObject("App::Link", name)
-    o.LinkedObject, o.Placement = target, placement
-    asm.addObject(o)
-    return o
-
-
-tubes, wires = [], []
-for i, (C, zp) in enumerate(zip(LOOPS, PLANES)):
-    zc = zp - (zl + zh) / 2                      # sleeve start, so that the loop is at zp
-    link(f"Cross{i + 1}", clip, App.Placement(V(0, 0, zc), App.Rotation()))
-    D = C * math.sqrt(2) / 4
-    m = g("WireHoleMargin")
-    E, W_ = V(off + D / 2, off, zc + zl), V(off - D / 2, off, zc + zl)
-    N, S_ = V(off, off + D / 2, zc + zh), V(off, off - D / 2, zc + zh)
-    tubes.append(rod(V(off, off - D / 2 - m, zc + zh), V(off, off + D / 2 + m, zc + zh), rt, rt - 1))
-    if i == 1:                                   # driven element: feed box on the +X end
-        fco, wb = g("FeedCornerOffset"), g("Bore") + 2 * g("SocketWall")
-        xe = off + D / 2 - fco                   # tube end; the loop corner E is the centre of the feed box
-        tubes.append(rod(V(off - D / 2 - m, off, zc + zl), V(xe, off, zc + zl), rt, rt - 1))
-        # the box is turned so that the BNC socket and the lid are on the reflector side of the loop
-        fb = V(xe, off, zc + zl + wb / 2)
-        link("FeedBox_", feed, App.Placement(fb, App.Rotation(V(1, 0, 0), 180)))
-        link("FeedLid_", lid, App.Placement(V(xe + fco, off, fb.z - wb - 2 * g("BncRoom") - 1.6), App.Rotation()))
-        zf = fb.z - wb - g("BncRoom")            # BNC axis
-        xp = xe + fco - g("FeedPanel") - g("FeedFloor")   # outer face of the BNC wall
-        wires += path([E, N, W_, S_, E], rw)
-        wires += [rod(E, V(E.x, E.y, zf), rw)]   # the two wire ends go up to the socket
-        bnc = [rod(V(xp - 12, off, zf), V(xp + 14, off, zf), 4.7),
-               rod(V(xp - 1.5, off, zf), V(xp, off, zf), 7),
-               rod(V(xp - 34, off, zf), V(xp - 1.5, off, zf), 7.25)]
-        xc = -sov / 2 - 4.6                      # coax centre in the V-slots
-        coax = path([V(xp - 34, off, zf),
-                     V(45, off, zf), V(14, -sov / 2 - 14, zc - 8), V(xc, -14, zc - 30),
-                     V(xc, 0, zc - 60), V(xc, 0, -300), V(xc, -500, -300)], 2.5)
+for name, (what, placement, color) in antenna("2m").items():
+    if color is None:                                # printed part
+        o = doc.addObject("App::Link", name)
+        o.LinkedObject, o.Placement = what, placement
     else:
-        tubes.append(rod(V(off - D / 2 - m, off, zc + zl), V(off + D / 2 + m, off, zc + zl), rt, rt - 1))
-        wires += path([E, N, W_, S_, E], rw)
-
-ref("BoomTubes", [square_tube(0, HALF), square_tube(HALF + seat, HALF)], (0.85, 0.85, 0.88))
-ref("Diagonals", tubes, (0.95, 0.95, 0.95))
-ref("WireLoops", wires, (0.95, 0.8, 0.1))
-ref("BncSocketAndPlug", bnc, (0.7, 0.7, 0.72))
-ref("Coax", coax, (0.1, 0.1, 0.1))
-ref("Mast", [rod(V(-g("MastHoleDX"), -700, zmast), V(-g("MastHoleDX"), 25, zmast), 10, 9)], (0.25, 0.25, 0.25))
-link("BoomJoiner_", joiner, App.Placement(V(0, 0, zmast), App.Rotation(V(0, 1, 0), -90)))
-mm = App.Matrix(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, zmast, 0, 0, 0, 1)
-link("MastAdapter_", mast, App.Placement(mm))
-asm.Placement = App.Placement(V(0, 300, 800), App.Rotation(V(1, 1, 1), 120))
+        o = doc.addObject("Part::Feature", name)
+        o.Shape = what
+        if App.GuiUp:
+            o.ViewObject.ShapeColor = color
+    asm.addObject(o)
+asm.Placement = App.Placement(V(0, 300, 800), TURN)
 
 # ---- Bill of materials: one sheet per band and connector, read by freecad_tools --------
 # freecad_tools reads column A as label, B as integer quantity, then the config "fields" in order.
@@ -580,29 +661,11 @@ for band, ant in ANTENNAS.items():
             sheet.setColumnWidth(col, width)
 doc.recompute()
 
-# ---- Drawing page for the PDF that freecad_tools writes ----------------------------------
-page = doc.addObject("TechDraw::DrawPage", "Overview2m")
-template = doc.addObject("TechDraw::DrawSVGTemplate", "OverviewTemplate")
-template.Template = os.path.join(App.getResourceDir(), "Mod/TechDraw/Templates/ISO/A4_Landscape_blank.svg")
-page.Template = template
-# TechDraw ignores the place of links inside an App::Part, so the views use one hidden copy.
-shown = doc.addObject("Part::Feature", "OverviewShape")
-shown.Shape = Part.makeCompound([Part.getShape(asm, o.Name + ".") for o in asm.Group if o.Name not in ("Mast", "Coax")])
-shown.Visibility = False
-for name, caption, direction, xdir, scale, (x, y) in (
-        ("SideView", "Side, 1:10", (0, -1, 0), (1, 0, 0), 0.1, (90, 155)),
-        ("FrontView", "Front, 1:10", (1, 0, 0), (0, 1, 0), 0.1, (225, 155)),
-        ("IsoView", "Isometric, 1:15", (1, -1, 1), (1, 1, 0), 1 / 15, (90, 60))):
-    view = doc.addObject("TechDraw::DrawViewPart", name)
-    page.addView(view)
-    view.Source, view.Direction, view.XDirection = [shown], V(*direction), V(*xdir)
-    view.ScaleType, view.Scale, view.X, view.Y = "Custom", scale, x, y
-    view.Caption = caption
-note = doc.addObject("TechDraw::DrawViewAnnotation", "OverviewNote")
-page.addView(note)
-note.Text = ["Quad antenna OE1EBG, 2 m antenna shown", "", "The 70 cm antenna uses the same printed parts",
-             "on shorter tubes. Cut lengths: see the BOM.", "", "Draft, not built or measured yet.", "CC BY-SA 4.0"]
-note.TextSize, note.X, note.Y = 4, 215, 60
+# ---- Drawing pages for the PDFs that freecad_tools writes: see scripts/drawing_pages.py -----
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[-1] if "__file__" not in globals() else __file__)))
+import drawing_pages
+drawing_pages.build(globals())
 doc.recompute()
 
 if App.GuiUp:

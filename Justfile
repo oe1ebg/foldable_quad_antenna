@@ -16,6 +16,10 @@ init:
 model:
     QUAD_BUILD_QUIT=1 "{{freecad}}" scripts/build_quad.py
 
+# render the pictures in img/ from Quad_OE1EBG.FCStd
+images:
+    "{{freecad}}" scripts/render_images.py
+
 # export a named config entry
 export name:
     source .venv/bin/activate && freecad-export --config {{config}} --name {{name}}
@@ -31,3 +35,4 @@ export-list:
 # run the NEC2 model for both bands
 simulate:
     cd simulation && uv run --group simulation python assembly_nec.py 2m 70
+    cd simulation && uv run --group simulation python coax_nec.py 2m 70
