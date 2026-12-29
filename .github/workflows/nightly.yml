@@ -12,8 +12,9 @@ permissions:
 
 jobs:
   publish:
-    uses: ebirn/freecad_tools/.github/workflows/reusable-publish-release.yml@main
+    uses: ebirn/freecad_tools/.github/workflows/reusable-publish-release.yml@v0.8.0
     with:
+      container_image: ghcr.io/ebirn/freecad_tools:freecad-v0.8.0
       config_path: .freecad_tools/config.yml
       project_root: .
       gui_session: run
@@ -25,3 +26,6 @@ jobs:
         project.yml .freecad_tools/config.yml scripts simulation img
       generated_paths: >-
         docs prints
+      # attached to the release one by one, next to the two archives
+      asset_paths: >-
+        prints/*.3mf docs/*.csv docs/*.pdf

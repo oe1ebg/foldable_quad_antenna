@@ -15,7 +15,7 @@ The design is a draft: nothing has been printed or measured. Do not present mode
 - `just simulate`: runs the NEC2 model for both bands.
 - `freecad_tools_version` in the `Justfile`, `pyproject.toml` and `.pre-commit-config.yaml` should move together.
 
-There is no test suite. After a change to the model or the config, export all items and check that every part is on the 180 x 180 mm bed, at Z = 0 and clear of its neighbours. `--dry-run` (and so CI on a branch) does not notice a wrong body label or a missing BOM sheet.
+There is no test suite. After a change to the model or the config, export all items and check that every part is on the 180 x 180 mm bed, at Z = 0 and clear of its neighbours. `--dry-run` (and so CI) finds wrong body labels and missing BOM sheets, but not parts that overlap or leave the bed.
 
 ## The model
 
@@ -32,7 +32,6 @@ There is no test suite. After a change to the model or the config, export all it
 - freecad_tools writes a BOM only for exports with a `techdraw:` section, and the PDF only if the model has a TechDraw page.
 - `bom:` must be a single mapping. freecad_tools does not apply `--output-root` to a list of BOMs, so the release would miss them.
 - The BOM sheet columns are fixed: label, integer quantity, then the config `fields` in order.
-- freecad_tools v0.6.0 leaves a leading `'` on text from a spreadsheet BOM. This is a fault in the tool, not in the sheets.
 - The 3MF files hold geometry only. The `template` adds metadata, not slicer settings.
 
 ## Release bundle and the website contract
@@ -43,5 +42,7 @@ There is no test suite. After a change to the model or the config, export all it
 
 ## CI
 
-- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. `tag.yml` and `nightly.yml` publish releases. All three call the reusable workflows of `ebirn/freecad_tools` at `@main`.
+- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. `tag.yml` and `nightly.yml` publish releases. All three call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
+- To move to another freecad_tools version, change the `uses:` ref and `container_image` in all three workflows, `freecad_tools_version` in the `Justfile`, `pyproject.toml` with `uv lock`, and `rev` in `.pre-commit-config.yaml` together. Check first that the image `freecad-vX.Y.Z` exists.
+- `asset_paths` in `nightly.yml` and `tag.yml` attaches the print plates and the BOMs (CSV and PDF) to the release one by one. A nightly run deletes every other file on the `nightly` release.
 - Other actions are pinned to full commit SHAs with `# vX.Y.Z` comments.

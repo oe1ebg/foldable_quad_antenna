@@ -5,7 +5,7 @@ description = "Quad antenna kit tooling and NEC2 model"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "freecad-tools @ git+https://github.com/ebirn/freecad_tools@v0.6.0",
+    "freecad-tools @ git+https://github.com/ebirn/freecad_tools@v0.8.0",
     "pre-commit>=4.5",
 ]
 
