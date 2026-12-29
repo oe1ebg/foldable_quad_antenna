@@ -24,7 +24,7 @@ There is no test suite. After a change to the model or the config, export all it
 - Dimensions are in the VarSet `Parameters`. Loop lengths, boom pieces and coax lengths of both bands are in `ANTENNAS`.
 - The BOM sheets (`BOM_<band>_<socket>`) are computed from those values. The tables in `README.md`, `BUILD.md` and `DESIGN.md` and the loop lengths in `simulation/assembly_nec.py` are written by hand: update them in the same change.
 - `Antenna2m` is a reference assembly, not for printing.
-- `scripts/drawing_pages.py` makes the drawing sheets (TechDraw pages) for both bands and sockets from the same `antenna()` function. Each sheet is one SVG symbol, so it cannot be edited in TechDraw. Do not go back to `DrawViewPart`: TechDraw works on such views in the background, and freecad_tools waits only 3 s, so views in the PDF were empty.
+- `scripts/drawing_pages.py` makes the drawing sheets (TechDraw pages) for both bands and sockets from the same `antenna()` function. Each sheet is one SVG symbol, so it cannot be edited in TechDraw. Text is drawn as outlines, because the release image has other, wider fonts than a desktop; the build stops if a line of text runs off the page. Do not go back to `DrawViewPart`: TechDraw works on such views in the background, and freecad_tools waits only 3 s, so views in the PDF were empty.
 - If the coax route changes, change `ANTENNAS` and the points in `antenna()`, then the texts in `coax()` in `drawing_pages.py`.
 
 ## CAD export config
