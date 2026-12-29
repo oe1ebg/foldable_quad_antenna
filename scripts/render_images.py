@@ -1,6 +1,6 @@
 """Renders the pictures in img/ from Quad_OE1EBG.FCStd.
 
-Run: just images   (all pictures; IMAGES="rib_preview mount_preview" selects some)
+Run: just images   (all pictures; IMAGES="rib_preview mount_preview" selects some, "sheets" the drawing sheets)
 """
 import math
 import os
@@ -9,6 +9,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from FreeCAD import Vector as V
+from PySide6 import QtCore, QtGui, QtSvg
 from pivy import coin  # noqa: F401  getCameraNode() needs the loaded wrapper
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,6 +59,20 @@ def render(name, items, eye, target, angle, size=(1600, 1000), up=V(0, 0, 1), ed
     print("rendered", name)
 
 
+def sheet(name):
+    """A drawing sheet as a picture. The whole page is one SVG symbol, see drawing_pages.py."""
+    if ONLY and "sheets" not in ONLY:
+        return
+    image = QtGui.QImage(1782, 1260, QtGui.QImage.Format_RGB32)          # A4, 6 pixels per mm
+    image.fill(QtCore.Qt.white)
+    painter = QtGui.QPainter(image)
+    painter.setRenderHint(QtGui.QPainter.Antialiasing)
+    QtSvg.QSvgRenderer(src.getObject(name + "Notes").Symbol.encode()).render(painter)
+    painter.end()
+    image.save(os.path.join(OUT, "sheet_" + name + ".png"))
+    print("rendered", name)
+
+
 def at(shape, x, y, z=0):
     s = shape.copy()
     s.translate(V(x, y, z))
@@ -65,6 +80,10 @@ def at(shape, x, y, z=0):
 
 
 try:
+    # ---- the drawing sheets that BUILD.md shows
+    for name in ("Overview_2m", "Boom_2m", "Elements_2m", "Feed_BNC", "Feed_SO239", "Coax_2m_BNC", "Coax_2m_SO239"):
+        sheet(name)
+
     # ---- crosses, feed box and their lids
     render("mount_preview", [
         (at(part("ClipCross"), 0, 0), BLUE), (at(part("DrivenCross"), 70, 0), GREEN),
@@ -89,7 +108,7 @@ try:
     # ---- the 2 m assembly: boom along X, reflector at low X, mast down
     asm = src.getObject("Antenna2m")
     COLORS = {"BoomTubes": GREY, "Diagonals": (0.93, 0.93, 0.93), "WireLoops": (0.95, 0.75, 0.05),
-              "BncSocketAndPlug": (0.7, 0.7, 0.72), "Coax": (0.1, 0.1, 0.1), "Mast": (0.35, 0.35, 0.38)}
+              "SocketAndPlug": (0.7, 0.7, 0.72), "Coax": (0.1, 0.1, 0.1), "Mast": (0.35, 0.35, 0.38)}
     scene = {o.Name: (Part.getShape(asm, o.Name + "."), COLORS.get(o.Name, ORANGE)) for o in asm.Group}
     O = asm.Placement.Base                                                 # rear boom end
     whole = list(scene.values())

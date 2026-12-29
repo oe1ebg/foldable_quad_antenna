@@ -14,6 +14,10 @@ This is a draft. Nothing has been printed or measured yet. Work in the order of 
 | `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. The one of the Moxon kit fits too. |
 | `MastAdapterSmall` | optional | optional | Accessory in place of the `MastAdapter`, with holes of 5, 6 and 7 mm. It has its own print file. |
 
+The PDF of each antenna version in the [releases](https://github.com/oe1ebg/foldable_quad_antenna/releases) has five drawing sheets for the bench: overview, boom, elements, feed point and coax. This guide shows the 2 m sheets. The 70 cm sheets are the same with the 70 cm dimensions.
+
+![Sheet 1: overview of the 2 m antenna with loop positions and part list](img/sheet_Overview_2m.png)
+
 All parts hold by friction. The antenna needs no screws, except the nut of the coax socket.
 
 ![Mast adapter and small mast adapter, same scale](img/mast_adapters.png)
@@ -99,6 +103,8 @@ Each spreader gets a 3.2 mm wire hole 8 mm from each end. The driven feed spread
 
 If a cross gets loose later, two turns of PVC tape on the boom under it make it tight again.
 
+![Sheet 2: boom pieces, loop marks, cross and joint](img/sheet_Boom_2m.png)
+
 ![Clip cross cut open: the friction ribs start inside the sleeve and have rounded ends](img/rib_preview.png)
 
 ![Boom joint with mast adapter, driven cross and coax](img/assembly_detail.png)
@@ -107,11 +113,15 @@ If a cross gets loose later, two turns of PVC tape on the boom under it make it 
 
 Thread each wire through the holes of its two spreaders, solder the splice of the parasitic loops, and turn the tubes so that the holes lie in the loop plane.
 
+![Sheet 3: spreaders, wire loop and the order of the clips](img/sheet_Elements_2m.png)
+
 ## 7. Feed point
 
 ![Feed box at the loop corner, lid removed](img/assembly_feed.png)
 
 The driven feed spreader ends in the `FeedBox`. The centre of the box is the loop corner.
+
+![Sheet 4 for BNC: feed box and cut through the middle](img/sheet_Feed_BNC.png)
 
 1. Push the box on the tube, with the socket and the lid on the reflector side. Fix it with a drop of superglue, because it can turn on the round tube.
 2. Lead both wire ends through the 3.2 mm holes into the well. Tie a knot or put a small cable tie on each end, so that the loop does not pull on the solder joints.
@@ -127,6 +137,8 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
 - It stays soldered at both ends. For transport take the driven diagonals out of their clips and lay the loop beside the boom.
 - On 70 cm prefer N, because SO-239 is a poor match at 430 MHz.
 
+![Sheet 4 for SO-239 and N: feed box and driven cross with the socket](img/sheet_Feed_SO239.png)
+
 ## 8. Set up
 
 ![The coax goes over the front of the driven cross and back through its clip](img/coax_clip.png)
@@ -139,6 +151,11 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
    - Lead it along the boom to the reflector cross and press it into the V-slot there.
    - Let it hang down behind the reflector, about 10 cm away from the loop.
    - Below the loops, lead it in a slope to the mast and tape it there: about 1.2 m below the boom for 2 m, 0.5 m for 70 cm. Leave it slack, so that it does not pull on the boom. From there it goes down the mast.
+
+   ![Sheet 5 for BNC: way of the coax](img/sheet_Coax_2m_BNC.png)
+
+   ![Sheet 5 for SO-239 and N: way of the coax](img/sheet_Coax_2m_SO239.png)
+
 4. For horizontal polarization the same route works. The model shows less effect of the coax there.
 5. On the Spiderbeam 10 m mini pole use the 20 mm hole, or the 15 mm hole in calm weather. Do not use the 8 and 10 mm holes for the 2 m quad. Guy the pole just below the antenna in wind.
 6. The `MastAdapterSmall` is for thin mast tips with the 70 cm antenna. Do not put the 2 m quad on such a tip: for the 2 m quad this guide uses 15 mm or thicker. The holes have the nominal size without play, like those of the `MastAdapter`. Printed holes often come out narrower, so open them with a drill of 5, 6 or 7 mm if the mast does not go in.
