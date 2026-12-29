@@ -417,19 +417,21 @@ def feed(b, conn):
 
 
 def coax(b, band, conn):
-    ant, off = b["ANTENNAS"][band], b["off"]
-    P = world(b, b["antenna"](band, conn, ant["tape"] + (90 if band == "2m" else 70)))
+    ant = b["ANTENNAS"][band]
+    P = world(b, b["antenna"](band, conn))
+    c = [V(p.z, p.x, p.y) for p in b["COAX_PATH"][band, conn]]          # corners of the coax, as TURN places them
     p = Page(b, f"Coax_{band}_{conn}", f"5  Coax: {BANDS[band]} antenna, {SOCKETS[conn]}",
-             "The coax goes through the V-slots, down behind the reflector and below the loops to the mast.")
-    s = 1 / 12 if band == "2m" else 1 / 5
-    v = View(p, list(P.values()), scale=s, x=72, y=97, **SIDE)
+             "The coax goes through the V-slot of the driven cross, along the boom to the mast, and straight down.")
+    s = 1 / 9 if band == "2m" else 1 / 4
+    v = View(p, list(P.values()), scale=s, x=72, y=112, **SIDE)
     q = lambda x, z: v.at(V(x, 0, z))
-    p.text(12, 182, "Whole antenna, " + ("1:12" if band == "2m" else "1:5"), 3.8, bold=True)
-    xm = ant["boom"][0] + b["seat"] / 2
-    tape = ant["tape"]
-    p.vdim(q(xm + 10, 0), q(xm + 10, -tape), v.box[2] + 5, f"about {tape}")
-    p.note(q(xm - 12, -tape - 30), q(xm, 0)[0] - 16, q(0, -tape - 30)[1] - 4, "tape to the mast", "end")
-    p.note(q(-95, -ant["loops"][0] * 0.09), 12, q(0, -tape * 0.62)[1], "hangs free, about\n100 behind the loop")
+    p.text(12, 182, "Whole antenna, " + ("1:9" if band == "2m" else "1:4"), 3.8, bold=True)
+    xm, tape = c[-1].x, ant["tape"]
+    t = q(xm, -tape)
+    p.tag(t, t[0] - 14, t[1] - 9, 5)
+    t = q((ant["planes"][1] + xm) / 2, 0) if band == "2m" else q(ant["planes"][1] + 14, -4)
+    p.tag(t, t[0] + 4, t[1] + (14 if band == "2m" else 26), 4)
+    p.note((q(xm, 0)[0], v.box[1] + 5), q(xm, 0)[0] + 10, v.box[1] + 4, "down the mast to the radio")
     # detail at the driven cross
     r = 150 if band == "2m" else 105
     zc = ant["planes"][1]
@@ -440,38 +442,35 @@ def coax(b, band, conn):
     w = View(p, near, scale=0.5 if band == "2m" else 0.67, x=214, y=122, **iso(-58, 24))
     S = lambda x, y, z: w.at(V(x, y, z))
     p.text(140, 182, "At the driven cross, " + ("1:2" if band == "2m" else "1:1.5"), 3.8, bold=True)
-    z0 = ant["planes"][1] - (b["zl"] + b["zh"]) / 2
-    xc = -b["sov"] / 2 - 4.6
     if conn == "BNC":
-        n = [("Tape the coax to the reflector side of the feed spreader."),
-             ("Lead it in a loose loop over the front of the driven cross. Do not bend it tighter than 25 mm."),
-             ("Press it into the V-slot of the driven cross, from the front to the reflector.")]
-        peak = S(z0 + (38 if band == "2m" else 45), xc + 6, 60)
-        p.tag(peak, peak[0] - 22, peak[1] + 4, 2)
-        t = S(z0 + 8, 85 if band == "70cm" else 150, off)
-        p.tag(t, t[0] + 12, t[1] + 9, 1)
-        t = S(z0 + 2, xc, 0)
-        p.number(t[0] - 3, t[1] - 11, 3)
+        n = ["Tape the coax to the reflector side of the feed spreader.",
+             "Lead it over the boom behind the driven cross, about 5 cm high. Bend radius: 25 mm or more.",
+             "Press it into the V-slot of the driven cross, from the reflector side to the front."]
+        t = S(c[-7].x, r * 0.65, c[-7].z)
+        p.tag(t, t[0] + 10, t[1] + 12, 1)
+        t = S(c[-5].x, (c[-5].y + c[-6].y) / 2, c[-5].z)
+        p.tag(t, t[0] - 14, t[1] + 8, 2)
     else:
-        n = [("The coax plugs into the socket on the driven cross."),
-             ("Lead it beside the boom to the reflector. Use the V-slot of the reflector cross."),
-             ("The thin coax runs to the FeedBox. Tape it to the feed spreader.")]
-        t = S(z0 - 20, -b["sov"] / 2 - 15, 0)
-        p.number(t[0], t[1] - 13, 1)
-        t = S(z0 - r * 0.7, xc, 0)
-        p.number(t[0], t[1] - 9, 2)
-        t = S(z0 + 8, 85 if band == "70cm" else 150, off)
-        p.tag(t, t[0] + 12, t[1] + 9, 3)
-    n += ["Press it into the V-slot of the reflector cross, then let it hang down behind the reflector." if conn == "BNC" else
-          "Behind the reflector, let it hang down.",
-          "Below all loops, lead it in a slope to the mast and tape it there. Leave it slack."]
+        n = ["The coax plugs into the socket on the driven cross.",
+             "Lead it back in a turn beside the plug. Bend radius: 25 mm or more.",
+             "Press it into the V-slot of the driven cross, from the reflector side to the front."]
+        t = S(c[0].x + 20, c[0].y, c[0].z - 11)
+        p.tag(t, t[0] + 2, t[1] - 14, 1)
+        t = S(c[2].x + 9, c[2].y, c[2].z)
+        p.tag(t, t[0] - 14, t[1] - 8, 2)
+    slot = ant["planes"][1] - (b["zl"] + b["zh"]) / 2 + 5
+    t = S(slot, -b["sov"] / 2 - 14, 0)
+    p.tag(t, t[0] - 6 if conn == "BNC" else t[0] + 26, t[1] - 16 if conn == "BNC" else t[1] - 20, 3)
+    n += ["Lead it beside the boom to the mast. Up to here, not more than about 10 cm of extra coax."
+          if conn == "BNC" else "Lead it beside the boom to the mast, without extra length.",
+          "Tape it to the mast just below the adapter and lead it straight down."]
+    if conn == "SO239":
+        n.append("The thin coax runs to the FeedBox. Tape it to the feed spreader.")
+        t = S(ant["planes"][1] - 8, 85 if band == "70cm" else 150, b["off"])
+        p.tag(t, t[0] + 12, t[1] + 9, 6)
     for i, row in enumerate(n):
-        y = 58 - i * 8.2
-        p.number(143, y + 1.2, i + 1), p.text(148.5, y, row, 3.0)
-    t = q(-30, 0)
-    p.number(t[0] - 7, t[1] + 6, 4)
-    t = q(xm * 0.45, -tape * 0.7)
-    p.number(t[0] + (2 if band == "2m" else 2), t[1] - 12, 5)
+        y = 58 - i * 7.6
+        p.number(143, y + 1.2, i + 1), p.text(148.5, y, row, 2.9)
     p.finish()
 
 

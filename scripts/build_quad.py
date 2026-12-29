@@ -487,15 +487,16 @@ import Part
 
 # Wire loop lengths (reflector, driven, director 1, director 2), loop positions from the rear boom end,
 # the two boom pieces (rear, front), the thin coax of the SO-239/N version, and the depth below the
-# boom at which the coax reaches the mast, all in mm. The BOM sheets and the drawings use both bands.
-ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), planes=(19, 343, 607, 989), boom=(489, 489), coax=450, tape=1200),
-            "70cm": dict(loops=(718, 669, 657, 657), planes=(19, 145, 222, 379), boom=(169, 199), coax=230, tape=500)}
+# boom at which the coax is taped to the mast, all in mm. The BOM sheets and the drawings use both bands.
+ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), planes=(19, 343, 607, 989), boom=(489, 489), coax=450, tape=110),
+            "70cm": dict(loops=(718, 669, 657, 657), planes=(19, 145, 222, 379), boom=(169, 199), coax=230, tape=110)}
 TURN = App.Rotation(V(1, 1, 1), 120)
 bwid, bwall, off, sov = g("ClipBoomWidth"), g("BoomWall"), g("ClipOffset"), g("ClipSleeveOuter")
 zl, zh = g("ClipBase") + g("ClipLowZ"), g("ClipBase") + g("ClipHighZ")
 rt, rw = g("SpreaderDiameter") / 2, 1.3
 seat = g("AdapterSeat")
 COAX_R, COAX_BEND = 2.5, 25               # radius and bend radius of the coax, mm
+COAX_PATH = {}                            # corners of the coax per band and socket, filled by antenna()
 
 
 def rod(p1, p2, r, ri=0):
@@ -535,7 +536,7 @@ def antenna(band, conn="BNC", mast_below=None):
     ant = ANTENNAS[band]
     rear, front = ant["boom"]
     zmast, tape = rear + seat / 2, ant["tape"]
-    mast_below = mast_below or tape + 250     # mast shown below the boom
+    mast_below = mast_below or ant["loops"][0] * 0.177 + 150     # mast shown below the boom
     big = conn == "SO239"
     out, tubes, wires = {}, [], []
     here = App.Placement()
@@ -562,12 +563,11 @@ def antenna(band, conn="BNC", mast_below=None):
         zf = fb.z - wb - g("BncRoom")                # BNC axis
         xp = E.x - g("FeedPanel") - g("FeedFloor")   # outer face of the BNC wall
         wires += [rod(E, V(E.x, E.y, zf), rw)]       # the two wire ends go up to the socket
-        # Coax: from the driven cross along the boom through the clip of the reflector cross, down behind
-        # the reflector, and below all loops to the mast, which is on the same side of the boom as the clips.
+        # Coax: over the boom behind the driven cross, from the reflector side through its clip, along the
+        # boom to the mast, which is on the same side of the boom as the clips, and straight down.
         xc, zs = -sov / 2 - 4.6, zc + zl - rt - 2.6  # axis in the V-slots; axis beside the feed spreader
-        low = off - ant["loops"][0] * math.sqrt(2) / 8 - 2 * m
         xmast, zcm = -g("MastHoleDX"), zmast - 10 - COAX_R - 0.1
-        rest = [V(xc, 0, -80), V(xc, low * 0.6, -100), V(xc, low - 45, -80), V(xmast, -tape, zcm), V(xmast, -mast_below, zcm)]
+        rest = [V(xc, 0, min(zc + 90, zmast - 21)), V(xmast, -tape * 0.7, zcm), V(xmast, -mast_below, zcm)]
         if big:
             bx = sov / 2 - 1 - (g("BigChamber") + 2 * g("FeedWall")) / 2      # axis of the socket
             by = -sov / 2 - (g("BigChamber") + 2 * g("FeedWall")) / 2 + 0.5
@@ -576,23 +576,19 @@ def antenna(band, conn="BNC", mast_below=None):
                 App.Rotation(V(0, 1, 0), 180)), None)
             plug = [rod(V(bx, by, zc - 12), V(bx, by, zc + 14), 7.9), rod(V(bx, by, zc - 35), V(bx, by, zc), 11)]
             z1 = zc - 35
-            points = [V(bx, by, z1), V(bx, by, z1 - 12), V(xc, 0, z1 - (42 if band == "70cm" else 90))] + rest
+            # back from the plug, in a turn of 25 mm radius beside the plug, and into the clip
+            points = [V(bx, by, z1), V(bx, by, z1 - 41), V(-56, by / 2, z1 - 41), V(-56, by / 2, zc - 36), V(xc, 0, zc - 4)] + rest
             xa, xb = (34, 56) if band == "70cm" else (45, 80)
             thin = [V(bx + 15, by, zc + 17.5), V(xa, by, zc + 8), V(xb, off, zs + 1), V(xp - 45, off, zs + 1),
                     V(xp - 22, off, zf), V(xp + 6, off, zf)]
             out["ThinCoax"] = (cable(thin, 1.3, 6), here, (0.55, 0.3, 0.1))
         else:
-            # over the front of the driven cross and from the front through its clip
             plug = [rod(V(xp - 12, off, zf), V(xp + 14, off, zf), 4.7), rod(V(xp - 1.5, off, zf), V(xp, off, zf), 7),
                     rod(V(xp - 34, off, zf), V(xp - 1.5, off, zf), 7.25)]
-            points = [V(xp - 34, off, zf)]
-            if band == "2m":
-                points += [V(xp - 70, off, zf), V(xp - 120, off, zs), V(130, off, zs), V(95, off + 14, zs),
-                           V(xc, 63, zc + 38), V(xc, 0, zc + 38)]
-            else:                                    # little room: the loop stays clear of the mast adapter
-                points += [V(66, off, zf), V(50, 45, zc + 20), V(xc, 56, zc + 41), V(xc, 0, zc + 41)]
-            points += rest
+            points = [V(xp - 34, off, zf)] + ([V(xp - 70, off, zf), V(xp - 120, off, zs), V(75, off, zs)] if band == "2m" else [V(66, off, zf)])
+            points += [V(32, 52, zc - 38), V(xc, 52, zc - 38), V(xc, 0, zc - 38)] + rest
         out["SocketAndPlug"] = (Part.makeCompound(plug), here, (0.7, 0.7, 0.72))
+        COAX_PATH[band, conn] = points
         out["Coax"] = (cable(points, COAX_R, COAX_BEND), here, (0.1, 0.1, 0.1))
     out["BoomTubes"] = (Part.makeCompound([square_tube(0, rear), square_tube(rear + seat, front)]), here, (0.85, 0.85, 0.88))
     out["Diagonals"] = (Part.makeCompound(tubes), here, (0.95, 0.95, 0.95))

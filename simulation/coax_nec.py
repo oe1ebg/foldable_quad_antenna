@@ -2,7 +2,8 @@
 
 The outside of the coax shield is a bare 5 mm wire. "joined": it is connected to one side of the feed,
 as with a coax socket without a choke. "isolated": it starts 30 mm from the feed, as with a perfect
-choke. The far end is open, so the result depends on the coax length; the table gives the range
+choke. Routes BNC and SO239 are those of the build guide: through the V-slot of the driven cross, along the
+boom and down the mast. "reflector" goes down behind the reflector. The far end is open, so the result depends on the coax length; the table gives the range
 over 0.5 to 6 m of coax on the mast. Free space, no mast, no ground.
 
 Run: python coax_nec.py 2m 70
@@ -14,26 +15,33 @@ from assembly_nec import B, STR
 from quad_nec import np, swr, wire_model
 
 DZ, LEAD, GAP, NSEG = 0.00375, 0.0145, 0.006, 15
-CLIP = (-0.029, -0.014)            # coax in the clips, from the loop centre: sideways, up
 MAST_SIDE = -0.0964                # mast axis from the loop centre, sideways
-# boom position of the coax on the mast from the reflector loop; coax reaches the mast this far down;
-# lowest point behind the reflector (m)
-SHAPE = {"2m": (0.473, 1.2, 0.42), "70": (0.153, 0.5, 0.17)}
+XM = {"2m": 0.473, "70": 0.153}    # the coax goes down the mast here, from the reflector loop
+LOOP = {"2m": 0.324, "70": 0.126}  # driven loop, from the reflector loop
 
 
-def place(x, side, down, pol):
-    """Vertical polarization: the feed corner is at the side. Horizontal: the antenna is turned by 90 degrees."""
-    return (x, side, -down) if pol == "V" else (x, -down, side)
+def place(x, side, up, pol):
+    """A point given by the vertical, in the frame of the loops, whose feed corner is at +y.
+    V: vertical polarization, feed corner at the side. H: the antenna is turned, feed corner at the bottom."""
+    return (x, side, up) if pol == "V" else (x, -up, side)
 
 
 def coax_points(band, route, pol, length):
-    """Coax axis after the driven cross, in m: x along the boom, y towards the feed corner, z."""
-    xm, h, low = SHAPE[band]
-    if route == "mast":            # along the boom to the mast and straight down
-        return [(xm, *CLIP), place(xm, MAST_SIDE, .05, pol), place(xm, MAST_SIDE, .05 + length, pol)]
-    back = 0.08                    # "reflector": the route of the build guide
-    return [(-back, *CLIP), place(-back - .02, CLIP[0], low * .55, pol), place(-back, CLIP[0], low, pol),
-            place(xm, MAST_SIDE, h, pol), place(xm, MAST_SIDE, h + length, pol)]
+    """Corners of the coax axis after the feed box, in m: x along the boom, y to the feed corner, z.
+    They follow antenna() in scripts/build_quad.py."""
+    xm, d = XM[band], LOOP[band]
+    clip = [(d - .056, -.029, .039), (d - .056, -.029, -.014)]             # over the boom, down to the V-slot
+    along = [(xm - .078 if band == "2m" else xm - .008, -.029, -.014)]     # beside the boom up to the mast
+    if route == "BNC":
+        points = [(d - .018, .062, 0), (d - .056, .018, .039)] + clip + along
+    elif route == "SO239":         # thin coax to the driven cross, then the plug and the turn into the V-slot
+        points = [(d - .018, .075, -.004), (d - .010, .030, -.035), (d - .003, -.020, -.039), (d - .094, -.020, -.039),
+                  (d - .094, -.070, -.026), (d - .054, -.070, -.026), (d - .022, -.029, -.014)] + along
+    else:                          # "reflector": back along the boom, down behind the reflector, slope to the mast
+        low, h = {"2m": (.42, 1.2), "70": (.17, .5)}[band]
+        return [(d - .018, -.029, -.014), (-.08, -.029, -.014)] + [place(*q, pol) for q in (
+            (-.1, -.029, -low * .55), (-.08, -.029, -low), (xm, MAST_SIDE, -h), (xm, MAST_SIDE, -h - length))]
+    return points + [place(xm, MAST_SIDE, -.09, pol), place(xm, MAST_SIDE, -.09 - length, pol)]
 
 
 def simulate(case):
@@ -59,7 +67,7 @@ def simulate(case):
         last = t - 1
         if route:
             start = Lb if joined else (xf, Lb[1] - .03, Lb[2])
-            points = [start, (xf, *CLIP)] + coax_points(band, route, pol, length)
+            points = [start] + coax_points(band, route, pol, length)
             for a, b in zip(points, points[1:]):
                 n = max(1, int(np.ceil(np.linalg.norm(np.subtract(a, b)) / (.05 if band == "2m" else .02))))
                 g.wire(t, n, *a, *b, .0025, 1, 1); t += 1
@@ -80,7 +88,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor() as pool:
         for band in sys.argv[1:] or B:
             for pol in "VH":
-                for route, joined in ((None, True), ("reflector", True), ("reflector", False), ("mast", True), ("mast", False)):
+                for route, joined in ((None, True), ("BNC", True), ("BNC", False), ("SO239", True), ("reflector", True)):
                     cases = [(band, route, joined, pol, L) for L in (lengths if route else [0])]
                     r = np.array([row for rows in pool.map(simulate, cases) for row in rows])
                     print("%-4s %-4s %-11s %-9s %5.2f to %5.2f, %5.2f %13.2f %9.1f" % (

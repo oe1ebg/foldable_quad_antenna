@@ -112,10 +112,10 @@ try:
     scene = {o.Name: (Part.getShape(asm, o.Name + "."), COLORS.get(o.Name, ORANGE)) for o in asm.Group}
     O = asm.Placement.Base                                                 # rear boom end
     whole = list(scene.values())
-    render("assembly_preview", whole, O + V(-2100, -2700, 900), O + V(440, 0, -470), 27, (1200, 1400), edges=False)
+    render("assembly_preview", whole, O + V(-1500, -2300, 800), O + V(470, 0, -40), 19, (1400, 1200), edges=False)
     render("assembly_detail", whole, O + V(-60, -760, 330), O + V(270, 0, 0), 38, edges=False)
     c = O + V(325, 0, 0)
-    render("coax_clip", whole, c + V(200, -270, 150), c + V(12, 0, 14), 32, (1400, 1000), edges=False)
+    render("coax_clip", whole, c + V(150, -330, 170), c + V(20, 0, 5), 34, (1400, 1000), edges=False)
     feed = [v for k, v in scene.items() if k != "FeedLid_"]
     f = scene["FeedBox_"][0].BoundBox.Center
     render("assembly_feed", feed, f + V(-260, -110, 120), f + V(-5, -25, 0), 26, edges=False)
