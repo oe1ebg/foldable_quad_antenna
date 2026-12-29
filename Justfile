@@ -1,5 +1,5 @@
 set shell := ["bash", "-cu"]
-freecad_tools_version := "v0.6.0"
+freecad_tools_version := "v0.8.0"
 config := ".freecad_tools/config.yml"
 freecad := env("FREECAD_GUI_BINARY", "/Applications/FreeCAD.app/Contents/MacOS/FreeCAD")
 
