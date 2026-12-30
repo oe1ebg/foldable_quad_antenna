@@ -1,6 +1,7 @@
-"""FEM of the BoomJoiner as a solid part: as it is, and with mast holes of 5, 6 and 7 mm in its middle.
+"""FEM of the BoomJoiner as a solid part, with its mast holes of 5, 6 and 7 mm and, to compare, without them.
 
-The shape comes from Quad_OE1EBG.FCStd and the loads from wind_fem.py (2 m antenna). The holes exist only here.
+The shape comes from Quad_OE1EBG.FCStd and the loads from wind_fem.py (2 m antenna). For the
+version without holes this script fills them.
 Run: just fem
 
 Axes: x along the boom, z along the mast and across the printed layers, origin in the middle of the part.
@@ -26,8 +27,8 @@ import wind_fem
 logging.getLogger("skfem").setLevel(logging.ERROR)
 E, NU = wind_fem.E_PETG, 0.38
 SEAT = wind_fem.SEAT
-# hole diameter: place along the boom. The largest hole is in the middle, 3.15 mm of plastic between and beside the holes.
-HOLES = {5: -9.65, 7: 0.0, 6: 10.15}
+# hole diameter: place along the boom, as in scripts/build_quad.py, with 3.15 mm of plastic between and beside the holes
+HOLES = {5: -9.15, 7: 0.0, 6: 9.65}
 CASES = ("own weight", "50 km/h front", "50 km/h side")
 FCSTD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Quad_OE1EBG.FCStd")
 
@@ -46,8 +47,12 @@ def mesh(holes, size=1.9, fine=0.8, bar=None):
         occ.synchronize()
         b = gmsh.model.getBoundingBox(-1, -1)
         occ.translate(occ.getEntities(3), *[-(b[i] + b[i + 3]) / 2 for i in range(3)])
-        if holes:
+        if bar and holes:
             occ.cut(occ.getEntities(3), [(3, occ.addCylinder(x, 0, -20, 0, 0, 40, d / 2)) for d, x in holes.items()])
+        elif not bar and not holes:
+            occ.fuse(occ.getEntities(3), [(3, occ.addCylinder(x, 0, -7.5, 0, 0, 15, d / 2)) for d, x in HOLES.items()])
+            occ.removeAllDuplicates()
+            assert len(occ.getEntities(3)) == 1
         occ.synchronize()
         volume = occ.getMass(3, occ.getEntities(3)[0][1])
         fld = gmsh.model.mesh.field
@@ -202,7 +207,7 @@ def variant(hole, size=2.4, fine=1.1):
     in the middle and next to the shoulders."""
     m, vol = mesh(HOLES if hole else {}, size, fine)
     s, fields = Solid(m), {}
-    text = [f"\n{f'joiner with holes, mast in the {hole} mm hole' if hole else 'joiner as it is, held by the adapter'}: "
+    text = [f"\n{f'joiner with holes, mast in the {hole} mm hole' if hole else 'joiner without holes, held by the adapter'}: "
             f"{vol * wind_fem.D_PETG * 1e6:.1f} g solid, {m.nelements} tetrahedra"]
     for case in CASES:
         r = wind_fem.antenna("2m", case)[2]
@@ -239,7 +244,7 @@ def picture(path, fields, meshes):
             ax.set_xlim(-56, 56); ax.set_ylim(-14, 14); ax.set_zlim(-14, 14); ax.set_box_aspect((112, 28, 28), zoom=1.25)
             ax.view_init(38, -62); ax.set_axis_off()
             x = fields[hole, case][0]
-            ax.set_title(f"{'As it is' if hole is None else 'With holes, mast in the 7 mm hole'}, {case}: middle {v[np.abs(x[0]) < 13.5].max():.1f} MPa", fontsize=12, y=0.93)
+            ax.set_title(f"{'Without holes' if hole is None else 'With holes, mast in the 7 mm hole'}, {case}: middle {v[np.abs(x[0]) < 13.5].max():.1f} MPa", fontsize=12, y=0.93)
     fig.subplots_adjust(0, 0.12, 1, 0.97, 0, 0)
     bar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(0, top), cmap), cax=fig.add_axes([0.3, 0.085, 0.4, 0.02]), orientation="horizontal")
     bar.set_label("von Mises stress in MPa, 2 m antenna. Printed PETG breaks at about 38 MPa along the layers and 19 MPa across them.")

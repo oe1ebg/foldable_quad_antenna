@@ -45,9 +45,9 @@ The coax goes from the feed corner to the boom, through the clip of the driven c
 ## Mechanical
 
 - **Cross:** a closed 34 mm sleeve with four crush ribs that are 0.3 mm tighter than the boom. The ribs start 2 mm inside both sleeve ends and rise over about 4 mm, so that the boom aligns before it meets them. This leaves 23 mm of full rib. If the test rings hold but a cross slips, raise `BoomGrip`. It has no screw and no part that stays bent, because PETG creeps under constant load. The clips sit in the middle of the sleeve, so the loop does not tilt it.
-- **Boom:** the 15.5 mm tube does not pass the 15.2 mm socket of the mast adapter. The printed `BoomJoiner` therefore carries the adapter on a 15 mm square between the two boom pieces.
+- **Boom:** the 15.5 mm tube does not pass the 15.2 mm socket of the mast adapter. The printed `BoomJoiner` therefore carries the adapter on a 15 mm square between the two boom pieces. Holes of 5, 6 and 7 mm through this square take thin mast tips without an adapter, see [Mast holes in the boom joiner](#mast-holes-in-the-boom-joiner).
 - **Mast adapter:** same socket and holes as the one of the [Moxon kit](https://github.com/oe1ebg/SOTA_Moxon), so either one fits.
-- **Small mast adapter:** an accessory with the same socket, holes of 5, 6 and 7 mm and 3 mm walls. The holes lie in a row parallel to the boom, so each mast stands 14 mm from the boom axis. It weighs about 14 g if printed solid, against 76 g. For the load on a thin mast tip see [Strength and wind](#strength-and-wind).
+- **Small mast adapter:** an optional accessory with the same socket, holes of 5, 6 and 7 mm and 3 mm walls. The holes lie in a row parallel to the boom, so each mast stands 14 mm from the boom axis. It weighs about 14 g if printed solid, against 76 g. For the load on a thin mast tip see [Strength and wind](#strength-and-wind).
 - **70 cm with SO-239 or N:** the plug fits between the crosses. In the CAD model, a plug of 22 mm diameter and its coax stay 21 mm away from the reflector cross.
 - **Plug-in cross:** the FreeCAD file also has the `PlugCross`, an alternative with four half spreaders per element for a 23.5 mm boom. All its parts stay under 60 cm. It has no mast mount and is in no print plate.
 
@@ -57,7 +57,7 @@ The coax goes from the feed corner to the boom, through the clip of the driven c
 | Spreaders | 154 g |
 | Wire | 118 g |
 | Four crosses | 57 g |
-| Boom joiner | 22 g |
+| Boom joiner | 20 g |
 | Feed box with lid and BNC (estimate) | 35 g |
 | Mast adapter | 60 to 76 g |
 | Small mast adapter, instead | 14 g or less |
@@ -85,19 +85,19 @@ PVC yields at about 50 MPa. The 70 cm antenna weighs about 255 g and gets 0.8 N 
 
 ### Mast holes in the boom joiner
 
-The holes of the small mast adapter (5, 6 and 7 mm) could go through the middle of the `BoomJoiner`. This is only calculated; the part has no holes. The 7 mm hole is in the middle and 3.15 mm of plastic stay beside and between the holes.
+The `BoomJoiner` has mast holes of 5, 6 and 7 mm in its middle, like the small mast adapter. The 7 mm hole is in the middle, and 3.15 mm of plastic stay beside and between the holes.
 
-![Stress in the boom joiner, as it is and with holes](img/fem_joiner.png)
+![Stress in the boom joiner, without and with holes](img/fem_joiner.png)
 
-| Highest stress, 2 m antenna | As it is, middle | With holes, middle | Spigots, both versions |
+| Highest stress, 2 m antenna | Without holes, middle | With holes, middle | Spigots, with holes |
 | --- | --- | --- | --- |
-| Own weight | 1.5 MPa | 4.2 MPa | 3.8 MPa |
-| 50 km/h front | 1.8 MPa | 4.3 MPa | 4.9 MPa |
-| 50 km/h side | 3.5 MPa | 5.7 MPa | 11.3 MPa |
+| Own weight | 1.6 MPa | 4.0 MPa | 3.8 MPa |
+| 50 km/h front | 1.8 MPa | 4.2 MPa | 4.9 MPa |
+| 50 km/h side | 3.6 MPa | 5.8 MPa | 11.3 MPa |
 
 - The values with holes are the highest of the three mast positions.
-- **Strength:** printed PETG breaks at about 38 MPa along the layers and 19 MPa across them ([Ultimaker datasheet](https://um-support-files.ultimaker.com/materials/2.85mm/tds/PETG/Ultimaker-PETG-TDS-v1.00.pdf)). In wind the spigots stay the most loaded place, with or without holes. The pull across the layers is 3.7 MPa or less.
-- **Limits:** the model is a solid print. The joiner should have 100 % infill if it gets holes. A finer mesh gives up to 8 % more in the middle. The peak in the sharp corner at the shoulders is left out.
+- **Strength:** printed PETG breaks at about 38 MPa along the layers and 19 MPa across them ([Ultimaker datasheet](https://um-support-files.ultimaker.com/materials/2.85mm/tds/PETG/Ultimaker-PETG-TDS-v1.00.pdf)). In wind the spigots are the most loaded place, and the holes do not change their stress. The pull across the layers is 3.8 MPa or less.
+- **Limits:** the model is a solid print. The joiner needs 100 % infill. A finer mesh gives up to 8 % more in the middle. The peak in the sharp corner at the shoulders is left out.
 - **Polarization:** all three holes point the same way. To change the polarization, pull off both boom pieces, turn the joiner 90 degrees and push them on again.
 - **Mast in the boom axis:** the mast then has no sideways offset. In front wind of 50 km/h the turning moment on the mast is 0.24 Nm, against 0.40 Nm with the small adapter and 1.15 Nm in the 20 mm hole of the `MastAdapter`.
 

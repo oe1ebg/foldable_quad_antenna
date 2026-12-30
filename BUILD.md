@@ -10,9 +10,9 @@ This is a draft. Nothing has been printed or measured yet. Work in the order of 
 | `DrivenCross` | - | 1 | `ClipCross` with a chamber for the SO-239 or N socket |
 | `ConnectorLid` | - | 1 | Lid of that chamber |
 | `FeedBox`, `FeedLid` | 1 each | 1 each | Loop corner with the feed point |
-| `BoomJoiner` | 1 | 1 | Joins the two boom pieces and carries the mast adapter |
+| `BoomJoiner` | 1 | 1 | Joins the two boom pieces and carries the mast adapter. Its own holes of 5, 6 and 7 mm take thin mast tips. |
 | `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. The one of the Moxon kit fits too. |
-| `MastAdapterSmall` | optional | optional | Accessory in place of the `MastAdapter`, with holes of 5, 6 and 7 mm. It has its own print file. |
+| `MastAdapterSmall` | optional | optional | Accessory in place of the `MastAdapter`, with the same holes as the joiner, but beside the boom. It has its own print file. |
 
 The PDF of each antenna version in the [releases](https://github.com/oe1ebg/foldable_quad_antenna/releases) has five drawing sheets for the bench: overview, boom, elements, feed point and coax. This guide shows the 2 m sheets. The 70 cm sheets are the same with the 70 cm dimensions.
 
@@ -20,7 +20,7 @@ The PDF of each antenna version in the [releases](https://github.com/oe1ebg/fold
 
 All parts hold by friction. The antenna needs no screws, except the nut of the coax socket.
 
-![Mast adapter and small mast adapter, same scale](img/mast_adapters.png)
+![Mast adapter, small mast adapter and boom joiner with its mast holes, same scale](img/mast_adapters.png)
 
 ## 1. Print the tools and check the fit
 
@@ -163,6 +163,10 @@ The driven feed spreader ends in the `FeedBox`. The centre of the box is the loo
    - 70 cm with BNC: lead the coax from the feed corner straight to the mast. The route up to the boom can cost gain.
    - 70 cm with SO-239 or N: use the route over the boom.
 5. On the Spiderbeam 10 m mini pole use the 20 mm hole, or the 15 mm hole in calm weather. Do not use the 8 and 10 mm holes for the 2 m quad. Guy the pole just below the antenna in wind.
-6. The `MastAdapterSmall` is for thin mast tips with the 70 cm antenna. Do not put the 2 m quad on such a tip: for the 2 m quad this guide uses 15 mm or thicker. The holes have the nominal size without play, like those of the `MastAdapter`. Printed holes often come out narrower, so open them with a drill of 5, 6 or 7 mm if the mast does not go in.
+6. Thin mast tips of 5, 6 and 7 mm are for the 70 cm antenna, and only in light wind. In the model such a tip tilts 19° in 20 km/h wind. Do not put the 2 m quad on such a tip: for the 2 m quad this guide uses 15 mm or thicker.
+   - Put the tip through a hole in the middle of the `BoomJoiner`. No adapter is needed. For the other polarization, pull both boom pieces off, turn the joiner 90 degrees and push them on again.
+   - Or use the `MastAdapterSmall` on the joiner. It turns like the `MastAdapter`, but the mast stands 14 mm beside the boom.
+   - The holes have the nominal size without play, like those of the `MastAdapter`. Printed holes often come out narrower, so open them with a drill of 5, 6 or 7 mm if the mast does not go in.
+7. Put tape around the mast below the joiner or adapter, so that the wind does not turn the antenna. Put tape around both ends of the boom joint too: strong wind along the boom can pull a boom piece off.
 
 To tune a loop later, move a wire hole or shorten a spreader. The driven loop can also be trimmed at the feed box.

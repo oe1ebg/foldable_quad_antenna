@@ -101,10 +101,11 @@ try:
     render("rib_preview", [(half.cut(ribs), BLUE), (ribs, ORANGE), (at(boom, 0, 0, L + 6), GREY)],
            V(170, -75, 75), V(-8, 0, 33), 22, (1000, 1000))
 
-    # ---- both mast adapters, same scale
+    # ---- both mast adapters and the joiner with its mast holes, same scale
     render("mast_adapters", [(at(part("MastAdapter"), 0, 0, 12.6), ORANGE),
-                             (at(part("MastAdapterSmall"), 0, -55, g("SmallThickness") / 2), BLUE)],
-           V(-90, -260, 210), V(36, -22, 10), 21, (1400, 800))
+                             (at(part("MastAdapterSmall"), 0, -55, g("SmallThickness") / 2), BLUE),
+                             (at(part("BoomJoiner"), 85, -58, 7.5), GREEN)],
+           V(-90, -260, 210), V(48, -30, 6), 23, (1400, 800))
 
     # ---- drill jig: tube side, stop end, and cut open with a tube in place
     jig, stop, d = part("DrillJig"), g("JigStop"), g("SpreaderDiameter")

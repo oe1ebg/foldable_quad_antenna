@@ -162,6 +162,7 @@ derived("SmallHoleAY", "SmallWall + SmallHoleA / 2", "Side face to the hole axis
 derived("SmallHoleCY", "MastAdapterWidth - SmallWall - SmallHoleC / 2")
 derived("SmallHoleBY", "(SmallHoleAY + SmallHoleA / 2 + SmallHoleCY - SmallHoleC / 2) / 2", "In the middle between the two other holes")
 derived("Spigot", "ClipBoomWidth - 2 * BoomWall - SpigotClearance", "Spigot width")
+derived("JoinerHoleGap", "(AdapterSeat - SmallHoleA - SmallHoleB - SmallHoleC) / 4", "Plastic beside and between the mast holes in the middle of the joiner")
 derived("JoinerLength", "AdapterSeat + 2 * SpigotLength")
 NAMES = sorted(P.PropertiesList, key=len, reverse=True)
 
@@ -441,6 +442,10 @@ for t, sg in (("L", "-"), ("R", "")):
 holes = [box("JoinerSlot" + t, "SpigotSlotDepth + 1 mm", "SpigotSlot", "Spigot + 2 mm",
              "JoinerLength / 2 - SpigotSlotDepth" if sg == "" else "-JoinerLength / 2 - 1 mm",
              "-SpigotSlot / 2", "-Spigot / 2 - 1 mm") for t, sg in (("L", "-"), ("R", ""))]
+# Mast holes for thin tips, same sizes as in the MastAdapterSmall. The largest is in the middle. They run
+# across the printed layers, so they print round and need no supports.
+for h, x in (("A", "-(SmallHoleC / 2 + JoinerHoleGap + SmallHoleA / 2)"), ("B", "SmallHoleC / 2 + JoinerHoleGap + SmallHoleB / 2"), ("C", "0 mm")):
+    holes.append(cyl("JoinerMastHole" + h, "SmallHole" + h, f"{A} + 2 mm", x, z=f"-{A} / 2 - 1 mm"))
 joiner = cut("BoomJoiner", fuse("JoinerSolid", solids), holes)
 
 # ---- MastAdapter: socket along Y for the joiner middle, mast holes along Z ----------
