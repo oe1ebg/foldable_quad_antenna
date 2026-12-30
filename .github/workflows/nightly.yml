@@ -2,6 +2,23 @@
 name: Nightly Release
 
 "on":
+  # every merge that changes a file of the release: bundle_paths below, the config, and this workflow
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - INSTRUCTIONS.md
+      - BUILD.md
+      - DESIGN.md
+      - Quad_OE1EBG.FCStd
+      - LICENSE.txt
+      - project.yml
+      - .freecad_tools/**
+      - scripts/**
+      - simulation/**
+      - img/**
+      - .github/workflows/nightly.yml
+  # backup; GitHub can start it hours late
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
@@ -9,6 +26,12 @@ name: Nightly Release
 permissions:
   actions: read
   contents: write
+
+# One run at a time. A running build finishes, so the release is never half updated. Of the waiting
+# runs GitHub keeps only the newest.
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
 
 jobs:
   publish:

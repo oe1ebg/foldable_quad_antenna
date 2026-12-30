@@ -41,12 +41,12 @@ There is no test suite. After a change to the model or the config, export all it
 ## Release bundle and the website contract
 
 - `project.yml` is the project descriptor for `oe1ebg/oe1ebg_at`: title, licence, page sources, and display names per export and body label. A new export or body label needs a name there.
-- What a release contains is set by `bundle_paths` and `generated_paths` in `.github/workflows/tag.yml` and `nightly.yml`. Every path in `bundle_paths` must exist, or the release fails.
+- What a release contains is set by `bundle_paths` and `generated_paths` in `.github/workflows/tag.yml` and `nightly.yml`. Every path in `bundle_paths` must exist, or the release fails. A path added to `bundle_paths` in `nightly.yml` also goes into its `on.push.paths`.
 - Releasing: bump `version` in `pyproject.toml` and `uv.lock`, merge to `main`, push an annotated `vX.Y.Z` tag at a `main` commit with green CI. Only tag when asked.
 
 ## CI
 
-- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. `tag.yml` and `nightly.yml` publish releases. All three call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
+- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. `tag.yml` and `nightly.yml` publish releases. `nightly.yml` runs on every push to `main` that changes a file of the release, and once a day. All three call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
 - `.github/dependabot.yml` opens one pull request per freecad_tools release. It changes the `uses:` refs of the workflows, `pyproject.toml` with `uv.lock`, and `rev` in `.pre-commit-config.yaml`; these must move together. Do not set `container_image`: the ref selects the matching image. Read the freecad_tools changelog before a merge, because CI only does the dry run.
 - `asset_paths` in `nightly.yml` and `tag.yml` attaches the print plates and the BOMs (CSV and PDF) to the release one by one. A nightly run deletes every other file on the `nightly` release.
 - Other actions are pinned to full commit SHAs with `# vX.Y.Z` comments.
