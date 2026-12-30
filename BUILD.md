@@ -11,7 +11,7 @@ This is a draft. Nothing has been printed or measured yet. Work in the order of 
 | `ConnectorLid` | - | 1 | Lid of that chamber |
 | `FeedBox`, `FeedLid` | 1 each | 1 each | Loop corner with the feed point |
 | `BoomJoiner` | 1 | 1 | Joins the two boom pieces and carries the mast adapter. Its own holes of 5, 6 and 7 mm take thin mast tips. |
-| `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. The one of the Moxon kit fits too. |
+| `MastAdapter` | 1 | 1 | Fits masts through holes of 8, 10, 15 and 20 mm. It is the same part as in the Moxon kit. |
 | `MastAdapterSmall` | optional | optional | Accessory in place of the `MastAdapter`, with the same holes as the joiner, but beside the boom. It has its own print file. |
 
 The PDF of each antenna version in the [releases](https://github.com/oe1ebg/foldable_quad_antenna/releases) has five drawing sheets for the bench: overview, boom, elements, feed point and coax. This guide shows the 2 m sheets. The 70 cm sheets are the same with the 70 cm dimensions.
