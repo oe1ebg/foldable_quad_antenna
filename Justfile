@@ -35,3 +35,8 @@ export-list:
 simulate:
     cd simulation && uv run --group simulation python assembly_nec.py 2m 70
     cd simulation && uv run --group simulation python coax_nec.py 2m 70
+
+# strength under own weight and wind: beam model of the antenna, then solid FEM of the BoomJoiner (about two minutes)
+fem:
+    cd simulation && uv run --group fem python wind_fem.py ../img/fem_antenna.png
+    cd simulation && uv run --group fem python joiner_fem.py ../img/fem_joiner.png

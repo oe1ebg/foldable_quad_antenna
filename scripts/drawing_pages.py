@@ -326,7 +326,7 @@ def boom(b, band):
     p.note(J(seat + 140 + 40, -hb, 0), 244, 58, "Front piece")
     p.number(16, 27, 1), p.text(21, 25.8, "Push each cross on once: line it up on the first 2 mm, then push it to the mark. Coax slot to the left.", 3.1)
     p.number(16, 19, 2), p.text(21, 17.8, "Slide the MastAdapter on the middle of the joiner, then push both boom pieces on until they touch it.", 3.1)
-    p.text(238, 101, "The adapter fits in four\npositions, 90° apart. Turn it\nfor the other polarization.", 2.9)
+    p.text(238, 101, "The adapter fits in four\npositions, 90° apart. Turn it\nfor the other polarization.\nMast tips of 5 to 7 mm go\nthrough the joiner itself.", 2.9)
     p.finish()
 
 
