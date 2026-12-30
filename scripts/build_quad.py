@@ -114,9 +114,20 @@ length("JigFloor", 5, "DrillJig", "Solid floor under the drill; it keeps the dri
 length("JigTipRoom", 4, "DrillJig", "Free space under the tube for the drill tip and the chips")
 length("JigStop", 4, "DrillJig", "End wall; the tube end rests against it")
 length("JigPlay", 0.3, "DrillJig", "Added to the spreader diameter; the tube must slide in by hand")
+length("JigChamfer", 1, "DrillJig", "Chamfer on the drill guide and on the tube entry")
+length("JigEndFunnel", 10, "DrillJig", "Outer diameter of the hole in the end wall. It widens outwards, so chips do not jam")
+length("JigEndLand", 0.5, "DrillJig", "Straight part of that hole")
+length("JigEndChamfer", 0.3, "DrillJig", "Chamfer of that hole at the tube. Larger leaves less stop face")
+length("JigGrooveWidth", 1, "DrillJig", "Groove around the tube end; chips and burrs go there and not under the tube end")
+length("JigGrooveDepth", 0.5, "DrillJig")
+length("JigChipHole", 3.6, "DrillJig", "Cross hole under the tube")
+length("JigChipFlare", 7, "DrillJig", "Diameter of the cross hole at the side faces")
+length("JigWindow", 4, "DrillJig", "Windows at the end wall: they show if the tube touches it")
+length("JigWindowFlare", 0.75, "DrillJig", "The windows get this much higher outwards at top and bottom, and twice as much longer. The side at the end wall is straight")
 
 derived("JigWidth", "SpreaderDiameter + 11 mm")
 derived("JigHeight", "JigFloor + JigTipRoom + SpreaderDiameter + JigPlay + JigGuide")
+derived("JigEndHole", "SpreaderDiameter - 2 * SpreaderWall", "Hole in the end wall, as wide as the tube inside. The tube wall rests on the end wall around it")
 derived("JigDrillDepth", "JigHeight - JigFloor - 1 mm", "Mark the drill with tape at this length from its tip. The tape then stops at the top face")
 derived("Bore", "SpreaderDiameter + SpreaderClearance")
 derived("FeedOuter", "FeedInner + 2 * FeedWall", "Outer diameter of the round feed box")
@@ -181,6 +192,17 @@ def cone(name, d1, d2, h, x="0 mm", y="0 mm", z="0 mm", rot=None):
     o.setExpression("Radius1", q(f"({d1}) / 2"))
     o.setExpression("Radius2", q(f"({d2}) / 2"))
     o.setExpression("Height", q(h))
+    place(o, x, y, z, rot)
+    return o
+
+
+def flare(name, l, h, depth, grow, x, y, z, rot):
+    """Window that starts l x h at (x, y, z) and gets wider outwards on three sides; the side at x stays straight."""
+    o = doc.addObject("Part::Wedge", name)
+    for prop, e in (("Xmin", "0 mm"), ("Xmax", l), ("Zmin", f"-({h}) / 2"), ("Zmax", f"({h}) / 2"), ("Ymin", "0 mm"),
+                    ("Ymax", depth), ("X2min", "0 mm"), ("X2max", f"({l}) + 2 * ({grow})"),
+                    ("Z2min", f"-({h}) / 2 - ({grow})"), ("Z2max", f"({h}) / 2 + ({grow})")):
+        o.setExpression(prop, q(e))
     place(o, x, y, z, rot)
     return o
 
@@ -448,15 +470,29 @@ small = cut("MastAdapterSmall", rbox("SmallBlock", f"{ST} / 2 + SmallHoleX + Sma
 # ---- DrillJig: wire hole in a spreader tube, WireHoleMargin from the tube end ----------
 # The tube goes in up to the end wall. Drill down through the guide. The guide hole is blind: under
 # the tube there is room for the drill tip, then a solid floor, so the drill does not reach the table.
-# A cross hole lets the chips out. The flat base keeps the holes at both tube ends in the same
-# direction: put a jig on each end and lay both on the table.
+# The flat base keeps the holes at both tube ends in the same direction: put a jig on each end and lay
+# both on the table.
+# The chips leave through the end wall, a cross hole under the tube and two windows. All of them get
+# wider outwards. The tube rests on the ring around the end hole; the groove keeps chips away from it.
 jz = "(JigFloor + JigTipRoom + (SpreaderDiameter + JigPlay) / 2)"
 jx = "JigStop + WireHoleMargin"
-jig = cut("DrillJig", rbox("JigBlock", "JigLength", "JigWidth", "JigHeight", "2 mm", y="-JigWidth / 2"), [
+chip = "(JigFloor + JigTipRoom / 2)"
+tools = [
     cyl("JigBore", "SpreaderDiameter + JigPlay", "JigLength", "JigStop", z=jz, rot=XP),
+    cone("JigEntry", "SpreaderDiameter + JigPlay", "SpreaderDiameter + JigPlay + 2 * JigChamfer", "JigChamfer",
+         "JigLength - JigChamfer", z=jz, rot=XP),
     cyl("JigGuideHole", "WireHoleDiameter", "JigHeight", jx, z="JigFloor"),
-    cyl("JigChipHole", "JigTipRoom - 0.8 mm", "JigWidth + 2 mm", jx, "-JigWidth / 2 - 1 mm", "JigFloor + JigTipRoom / 2", YP),
-    cyl("JigPeek", "3 mm", "JigStop + 2 mm", "-1 mm", z=jz, rot=XP)])      # to see the tube end and push it out
+    cone("JigGuideChamfer", "WireHoleDiameter", "WireHoleDiameter + 2 * JigChamfer", "JigChamfer", jx, z="JigHeight - JigChamfer"),
+    cyl("JigEnd", "JigEndHole", "JigStop", z=jz, rot=XP),
+    cone("JigEndCone", "JigEndFunnel", "JigEndHole", "JigStop - JigEndChamfer - JigEndLand", z=jz, rot=XP),
+    cone("JigEndInside", "JigEndHole", "JigEndHole + 2 * JigEndChamfer", "JigEndChamfer", "JigStop - JigEndChamfer", z=jz, rot=XP),
+    cyl("JigGroove", "SpreaderDiameter + JigPlay + 2 * JigGrooveDepth", "JigGrooveWidth", "JigStop", z=jz, rot=XP),
+    cyl("JigChipHoleCut", "JigChipHole", "JigWidth", jx, "-JigWidth / 2", chip, YP)]
+for tag, sign, rot, turn in (("Front", "-", YM, App.Rotation(V(1, 0, 0), 180)), ("Back", "", YP, None)):
+    tools.append(cone("JigChipCone" + tag, "JigChipHole", "JigChipFlare", "JigWidth / 2 - 3 mm", jx, f"{sign}3 mm", chip, rot))
+    tools.append(flare("JigWindow" + tag, "JigWindow", "JigWindow", "JigWidth / 2 - 2 mm", "JigWindowFlare",
+                       "JigStop", f"{sign}2 mm", jz, turn))
+jig = cut("DrillJig", rbox("JigBlock", "JigLength", "JigWidth", "JigHeight", "2 mm", y="-JigWidth / 2"), tools)
 
 doc.recompute()
 bad = [o.Name for o in doc.Objects if not o.isValid()]
