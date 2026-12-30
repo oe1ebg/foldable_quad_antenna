@@ -11,8 +11,13 @@ Axes: boom along Z, which is also the print direction.
 """
 import os
 import re
+import sys
 import FreeCAD as App
+import Part
 from FreeCAD import Vector as V
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[-1] if "__file__" not in globals() else __file__)))
+import lettering
 
 OUT = os.environ.get("OUT_DIR", ".")
 doc = App.newDocument("Quad_OE1EBG")
@@ -127,6 +132,8 @@ length("JigWindowFlare", 0.75, "DrillJig", "The windows get this much higher out
 
 derived("JigWidth", "SpreaderDiameter + 11 mm")
 derived("JigHeight", "JigFloor + JigTipRoom + SpreaderDiameter + JigPlay + JigGuide")
+length("JigMarkWidth", 0.7, "DrillJig", "Width of the engraved lines")
+length("JigMarkDepth", 0.6, "DrillJig", "Depth of the engraved lines and text")
 derived("JigEndHole", "SpreaderDiameter - 2 * SpreaderWall", "Hole in the end wall, as wide as the tube inside. The tube wall rests on the end wall around it")
 derived("JigDrillDepth", "JigHeight - JigFloor - 1 mm", "Mark the drill with tape at this length from its tip. The tape then stops at the top face")
 derived("Bore", "SpreaderDiameter + SpreaderClearance")
@@ -492,6 +499,51 @@ for tag, sign, rot, turn in (("Front", "-", YM, App.Rotation(V(1, 0, 0), 180)), 
     tools.append(cone("JigChipCone" + tag, "JigChipHole", "JigChipFlare", "JigWidth / 2 - 3 mm", jx, f"{sign}3 mm", chip, rot))
     tools.append(flare("JigWindow" + tag, "JigWindow", "JigWindow", "JigWidth / 2 - 2 mm", "JigWindowFlare",
                        "JigStop", f"{sign}2 mm", jz, turn))
+
+# Markings: the depth mark lies in the plane of the end wall, where the tube end must be. The cross
+# lines point at the drill guide. Each face has its own axes: X as the text runs, Y up, Z outwards.
+FACES = {"Front": (V(1, 0, 0), V(0, 0, 1), V(0, -1, 0), ("0 mm", "-JigWidth / 2", "0 mm")),
+         "Back": (V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0), ("0 mm", "JigWidth / 2", "0 mm")),
+         "Top": (V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), ("0 mm", "0 mm", "JigHeight")),
+         "Entry": (V(0, 1, 0), V(0, 0, 1), V(1, 0, 0), ("JigLength", "0 mm", "0 mm"))}
+
+
+def engrave(name, face, shape, x, y):
+    """Flat shape, centred on its origin, cut JigMarkDepth deep into a face of the jig.
+
+    x counts along the jig (or across it on the entry face), y up (or across it on the top face)."""
+    right, up, out, origin = FACES[face]
+    f = doc.addObject("Part::Feature", name + "Outline")
+    f.Shape = shape
+    pos = [o if not r and not u else f"{o} + ({x}) * {abs(r):g} + ({y}) * {u:g}" for o, r, u in zip(origin, right, up)]
+    place(f, *pos, rot=App.Rotation(right, up, out, "ZXY"))
+    e = doc.addObject("Part::Extrusion", name)
+    e.Base, e.DirMode, e.Dir, e.Solid = f, "Custom", out, True
+    e.LengthFwd = 0.1                                  # sticks out a little, for a clean cut
+    e.setExpression("LengthRev", q("JigMarkDepth"))
+    return e
+
+
+mm = lambda v: f"{v:g} mm"
+mw, md, mh = "JigMarkWidth", "JigMarkDepth", "JigHeight"
+arrow_z = 17.4                                         # above the windows, below the text
+arrow = Part.Face(Part.makePolygon([V(-1.7, 0, 0), V(1.7, 1.5, 0), V(1.7, -1.5, 0), V(-1.7, 0, 0)]))
+for tag, y, turned in (("Front", "-JigWidth / 2", False), ("Back", f"JigWidth / 2 - {md}", True)):
+    tools += [box("JigDepthLine" + tag, mw, md, f"{mh} - ({jz} + JigWindow / 2 + JigWindowFlare + 0.15 mm)", f"JigStop - {mw} / 2", y,
+                  f"{jz} + JigWindow / 2 + JigWindowFlare + 0.15 mm"),
+              box("JigFeedLine" + tag, "JigLength - JigStop - 5.5 mm", md, mw, "JigStop + 3 mm", y, f"{mm(arrow_z)} - {mw} / 2"),
+              engrave("JigFeedArrow" + tag, tag, arrow.mirror(V(), V(1, 0, 0)) if turned else arrow, "JigStop + 2.5 mm", mm(arrow_z))]
+tools += [box("JigDepthLineTop", mw, "JigWidth", md, f"JigStop - {mw} / 2", "-JigWidth / 2", f"{mh} - {md}"),
+          box("JigCrossFront", mw, "JigWidth / 2 - 3.6 mm", md, f"{jx} - {mw} / 2", "-JigWidth / 2", f"{mh} - {md}"),
+          box("JigCrossBack", mw, "JigWidth / 2 - 3.6 mm", md, f"{jx} - {mw} / 2", "3.6 mm", f"{mh} - {md}"),
+          box("JigCrossLeft", "1.6 mm", mw, md, f"{jx} - 5.2 mm", f"-{mw} / 2", f"{mh} - {md}"),
+          box("JigCrossRight", "1.6 mm", mw, md, f"{jx} + 3.6 mm", f"-{mw} / 2", f"{mh} - {md}")]
+for name, face, text, height, x, y in (
+        ("JigTextDepth", "Front", f"TUBE {g('JigLength') - g('JigStop'):g} mm", 2.7, 18.7, 22),
+        ("JigTextBrand", "Back", "OE1EBG", 4.6, 18.5, 22),
+        ("JigTextDrill", "Top", "DRILL", 3.2, 25, 3.2), ("JigTextDrillSize", "Top", f"{g('WireHoleDiameter'):g} mm", 2.5, 25, -3.2),
+        ("JigTextTube", "Entry", "TUBE", 3.3, 0, 21.4), ("JigTextTubeSize", "Entry", f"{g('SpreaderDiameter'):g} mm", 3, 0, 4)):
+    tools.append(engrave(name, face, lettering.faces(text, height), mm(x), mm(y)))
 jig = cut("DrillJig", rbox("JigBlock", "JigLength", "JigWidth", "JigHeight", "2 mm", y="-JigWidth / 2"), tools)
 
 doc.recompute()
@@ -519,7 +571,6 @@ doc.recompute()
 # Local frame: boom along Z, reflector at low Z. The feed diagonal is along X. TURN brings the boom
 # to world X and the mast to the vertical.
 import math
-import Part
 
 # Wire loop lengths (reflector, driven, director 1, director 2), loop positions from the rear boom end,
 # the two boom pieces (rear, front), the thin coax of the SO-239/N version, and the depth below the
@@ -698,8 +749,6 @@ for band, ant in ANTENNAS.items():
 doc.recompute()
 
 # ---- Drawing pages for the PDFs that freecad_tools writes: see scripts/drawing_pages.py -----
-import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[-1] if "__file__" not in globals() else __file__)))
 import drawing_pages
 drawing_pages.build(globals())
 doc.recompute()
