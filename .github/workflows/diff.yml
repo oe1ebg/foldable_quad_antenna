@@ -11,4 +11,4 @@ permissions:
 
 jobs:
   diff:
-    uses: ebirn/freecad_tools/.github/workflows/reusable-diff-freecad.yml@6fa05a539d76dce93076feee701ed7b9c27a1ae0
+    uses: ebirn/freecad_tools/.github/workflows/reusable-diff-freecad.yml@v0.11.0
