@@ -1,0 +1,35 @@
+---
+version: 2
+
+# One pull request per freecad_tools release, for all places that name its version.
+multi-ecosystem-groups:
+  freecad-tools:
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: "chore"
+
+updates:
+  # the reusable workflows; their version also selects the container image
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["ebirn/freecad_tools/*"]
+    multi-ecosystem-group: freecad-tools
+    cooldown:
+      default-days: 1 # the default is 3; the image is built shortly after the tag
+
+  # pyproject.toml and uv.lock, for the export on your own machine
+  - package-ecosystem: uv
+    directory: /
+    patterns: ["freecad-tools"]
+    multi-ecosystem-group: freecad-tools
+    cooldown:
+      default-days: 1
+
+  # the hook in .pre-commit-config.yaml
+  - package-ecosystem: pre-commit
+    directory: /
+    patterns: ["*ebirn/freecad_tools"]
+    multi-ecosystem-group: freecad-tools
+    cooldown:
+      default-days: 1

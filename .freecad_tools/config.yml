@@ -32,7 +32,6 @@ export:
       - body: ClipCross
         position: [32, 117, 0]
     output: prints/Quad_OE1EBG_2m_BNC.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
     techdraw_source: config
@@ -70,7 +69,6 @@ export:
       - body: ConnectorLid
         position: [-11, 218, 0]
     output: prints/Quad_OE1EBG_2m_SO239.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
     techdraw_source: config
@@ -106,7 +104,6 @@ export:
       - body: ClipCross
         position: [32, 117, 0]
     output: prints/Quad_OE1EBG_70cm_BNC.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
     techdraw_source: config
@@ -144,7 +141,6 @@ export:
       - body: ConnectorLid
         position: [-11, 218, 0]
     output: prints/Quad_OE1EBG_70cm_SO239.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
     techdraw_source: config
@@ -175,7 +171,6 @@ export:
       - body: DrillJig
         position: [120, 9, 0]
     output: prints/Quad_OE1EBG_tools.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl
 
@@ -187,6 +182,5 @@ export:
       - body: MastAdapterSmall
         position: [126, -20, 0]
     output: prints/Quad_OE1EBG_mast_adapter_small.3mf
-    template: .freecad_tools/template_print_settings.3mf
     keep_stl: true
     stl_output_dir: prints/stl

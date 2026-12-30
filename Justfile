@@ -1,5 +1,4 @@
 set shell := ["bash", "-cu"]
-freecad_tools_version := "v0.8.0"
 config := ".freecad_tools/config.yml"
 freecad := env("FREECAD_GUI_BINARY", "/Applications/FreeCAD.app/Contents/MacOS/FreeCAD")
 
@@ -10,7 +9,7 @@ default:
 # setup the virtual environment and install dependencies
 init:
     uv venv .venv --clear
-    uv pip install "freecad-tools @ git+https://github.com/ebirn/freecad_tools@{{freecad_tools_version}}"
+    uv sync --locked
 
 # rebuild Quad_OE1EBG.FCStd from scripts/build_quad.py (overwrites changes made by hand)
 model:
