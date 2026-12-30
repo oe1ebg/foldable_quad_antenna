@@ -79,12 +79,13 @@ Wire lengths:
 
 Each spreader gets a 3.2 mm wire hole 8 mm from each end. The driven feed spreader gets one hole only, because its other end goes into the `FeedBox`.
 
-![Drill jig, whole and cut open](img/jig_preview.png)
+![Drill jig from the tube side, from the end wall side, and cut open with a tube](img/jig_preview.png)
 
 1. Wrap tape around the drill 20 mm from its tip. When the tape reaches the top face of the jig, the tip is 1 mm above the floor. The printed floor does not stop a drill that you push hard.
-2. Push one jig on each end of the tube, until the tube touches the end wall. You can see the tube end through the small hole.
+2. Push one jig on each end of the tube in the direction of the arrow, until the tube touches the end wall. The line around the jig marks this point, 30 mm from the entry. Look into the window at the line: there must be no gap between the tube and the end wall.
 3. Lay both jigs flat on the table, so that both holes get the same direction.
-4. Drill through the guide with a 3 or 3.2 mm drill at low speed.
+4. Drill through the guide with a 3 or 3.2 mm drill at low speed. The cross lines on top point at the guide.
+5. Shake the chips out of the openings before you put in the next tube.
 
 ## 5. Boom
 
