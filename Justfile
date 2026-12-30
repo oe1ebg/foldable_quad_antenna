@@ -1,6 +1,7 @@
 set shell := ["bash", "-cu"]
 config := ".freecad_tools/config.yml"
 freecad := env("FREECAD_GUI_BINARY", "/Applications/FreeCAD.app/Contents/MacOS/FreeCAD")
+freecadcmd := env("FREECAD_CMD", "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd")
 
 default:
     # list the available targets
@@ -14,6 +15,10 @@ init:
 # rebuild Quad_OE1EBG.FCStd from scripts/build_quad.py (overwrites changes made by hand)
 model:
     QUAD_BUILD_QUIT=1 "{{freecad}}" scripts/build_quad.py
+
+# check that the copies of the shared parts in Quad_OE1EBG.FCStd match shared/ ("just model" refreshes them)
+check-shared:
+    FCSTD=Quad_OE1EBG.FCStd "{{freecadcmd}}" shared/scripts/check_shared_parts.py
 
 # render the pictures in img/ from Quad_OE1EBG.FCStd
 images:
