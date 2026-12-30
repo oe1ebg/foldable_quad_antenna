@@ -89,16 +89,16 @@ Each spreader gets a 3.2 mm wire hole 8 mm from each end. The driven feed spread
 
 ## 5. Boom
 
-1. Mark the loop positions on the boom pieces:
+1. Mark on the boom pieces where the reflector-side end of each cross goes. In the drawings this is the left end. Measure each piece from its own left end:
 
-| Loop | 2 m | 70 cm |
+| Cross | 2 m | 70 cm |
 | --- | --- | --- |
-| Reflector, from the outer end of the rear piece | 19 mm | 19 mm |
-| Driven, from the outer end of the rear piece | 343 mm | 145 mm |
-| Director 1, from the inner end of the front piece | 87 mm | 22 mm |
-| Director 2, from the inner end of the front piece | 469 mm | 179 mm |
+| Reflector, at the outer end of the rear piece | flush | flush |
+| Driven, from the outer end of the rear piece | 325 mm | 127 mm |
+| Director 1, from the inner end of the front piece | 69 mm | 4 mm |
+| Director 2, from the inner end of the front piece | 451 mm | 161 mm |
 
-2. Push each cross on once, straight, and leave it there. The first 2 mm of the sleeve have no friction ribs: put the cross on the boom, line it up, then push it over the rounded rib ends. The loop is 18 mm from the sleeve end that has no clip slots, so that sleeve end goes 18 mm before the mark. The clip slots point to the front on all crosses.
+2. Push each cross on once, straight, and leave it there. The first 2 mm of the sleeve have no friction ribs: put the cross on the boom, line it up, then push it over the rounded rib ends until its reflector-side end is at the mark. The V-slot for the coax is at that end. The clip slots point to the front on all crosses.
 3. SO-239/N version: put the `DrivenCross` at the driven position, with the socket towards the reflector.
 4. Push the `BoomJoiner` into the rear piece, put the `MastAdapter` on its middle square, and push the front piece on.
 

@@ -221,32 +221,38 @@ def iso(yaw, pitch):
     return dict(direction=(math.cos(p) * math.cos(a), math.cos(p) * math.sin(a), math.sin(p)), xdir=(-math.sin(a), math.cos(a), 0))
 
 
+def sleeve_starts(b, band):
+    """Reflector-side end of each cross sleeve, from the reflector end of the boom. The builder measures to it."""
+    return [plane - (b["zl"] + b["zh"]) / 2 for plane in b["ANTENNAS"][band]["planes"]]
+
+
 def overview(b, band):
     ant = b["ANTENNAS"][band]
     low = ant["loops"][0] * 0.177 + (40 if band == "2m" else 25)
     parts = world(b, b["antenna"](band, "BNC", low), ("Coax", "SocketAndPlug"))
     p = Page(b, f"Overview_{band}", f"1  Overview: {BANDS[band]} antenna",
-             "Vertical polarization shown. The boom is at right angles to the mast. The coax is on sheet 5.")
+             "Vertical polarization shown. The boom is at right angles to the mast. The dimensions go to the left end of each cross.")
     s = 1 / 6 if band == "2m" else 1 / 2.5
     v = View(p, list(parts.values()), scale=s, x=104, y=113 if band == "2m" else 118, **SIDE)
     total = sum(ant["boom"]) + b["seat"]
     z_low, z_top = v.box[1], v.box[3]
     base = v.at(V(0, 0, 0))
-    for i, (zp, name) in enumerate(zip(ant["planes"], NAMES)):
-        x = v.at(V(zp, 0, 0))[0]
-        p.text(x, z_top + 2.5, name, 3.4, "middle", bold=True)
-        y = z_low - 3 - 6 * i
-        p.line((x, z_low + 4), (x, y - 1.2), GREY, 0.12)
-        if i == 0:
+    for i, (plane, start, name) in enumerate(zip(ant["planes"], sleeve_starts(b, band), NAMES)):
+        p.text(v.at(V(plane, 0, 0))[0], z_top + 2.5, name, 3.4, "middle", bold=True)
+        x, y = v.at(V(start, 0, 0))[0], z_low - 3 - 6 * i
+        if i == 0:                                   # less than 1 mm from the end
             p.line((base[0], base[1] - 3), (base[0], z_low - 3 - 6 * 3 - 1.2), GREY, 0.12)
-        p._dim((base[0], y), (x, y), str(zp))
+            p.text(base[0] + 1.5, y + 1, "reflector cross: flush", 3.2)
+        else:
+            p.line((x, base[1] - 3), (x, y - 1.2), GREY, 0.12)
+            p._dim((base[0], y), (x, y), str(round(start)))
     end = v.at(V(total, 0, 0))
     p.arrow((end[0] + 6, end[1]), (end[0] + 26, end[1]))
     p.text(end[0] + 6, end[1] + 3, "Direction of", 3.2, color=BLUE)
     p.text(end[0] + 6, end[1] - 6, "radiation", 3.2, color=BLUE)
     xm = ant["boom"][0] + b["seat"] / 2
     m = v.at(V(xm, 0, -low))
-    p.note((m[0], m[1] + 7), m[0] + 6.5, m[1] + 6, "Mast")
+    p.note((m[0], m[1] + 7), m[0] - 6.5, m[1] + 6, "Mast", "end")
     w = View(p, v, scale=s / 2.6, x=246, y=143, **iso(-50, 22))
     cols = [("Part", "Pieces"), ("Boom, rear piece " + str(ant["boom"][0]), "1"), ("Boom, front piece " + str(ant["boom"][1]), "1"),
             ("ClipCross *", "4"), ("Spreaders with loops, sheet 3", "8 / 4"), ("BoomJoiner", "1"), ("MastAdapter", "1"),
@@ -262,7 +268,7 @@ def boom(b, band):
     rear, front = ant["boom"]
     P = world(b, b["antenna"](band))
     p = Page(b, f"Boom_{band}", f"2  Boom: {BANDS[band]} antenna",
-             "Push the crosses on first, then join the boom. The dimensions go to the loop planes, which you mark on the boom.")
+             "Push the crosses on first, then join the boom. Mark the boom where the left end of each cross goes.")
     gap = 95 if band == "2m" else 62
     turn = App.Placement(V(0, 0, 0), b["TURN"])
     tube = lambda z0, n: placed(b["square_tube"](z0, n), turn)
@@ -276,15 +282,16 @@ def boom(b, band):
     x1, x2 = v.at(V(0, 0, -hb)), v.at(V(rear, 0, -hb))
     x3, x4 = v.at(off + V(rear + seat, 0, -hb)), v.at(off + V(rear + seat + front, 0, -hb))
     low = v.box[1] - 3
-    r, d1, dd1, dd2 = ant["planes"][0], ant["planes"][1], ant["planes"][2] - rear - seat, ant["planes"][3] - rear - seat
     r2 = lambda f: str(round(f))
-    pr, pd = v.at(V(r, 0, -hb)), v.at(V(d1, 0, -hb))
-    p1, p2 = v.at(off + V(rear + seat + dd1, 0, -hb)), v.at(off + V(rear + seat + dd2, 0, -hb))
-    p.hdim(x1, pr, low - 4, r2(r)), p.hdim(x1, pd, low - 11, r2(d1)), p.hdim(x1, x2, low - 18, r2(rear))
-    p.hdim(x3, p1, low - 4, r2(dd1)), p.hdim(x3, p2, low - 11, r2(dd2)), p.hdim(x3, x4, low - 18, r2(front))
+    starts, inner = sleeve_starts(b, band), rear + seat          # the front piece is measured from its inner end
+    pd, p1, p2 = v.at(V(starts[1], 0, -hb)), v.at(off + V(starts[2], 0, -hb)), v.at(off + V(starts[3], 0, -hb))
+    p.text(x1[0] + 1.5, low - 3.5, "reflector cross: flush", 3.2)
+    p.hdim(x1, pd, low - 11, r2(starts[1])), p.hdim(x1, x2, low - 18, r2(rear))
+    p.hdim(x3, p1, low - 4, r2(starts[2] - inner)), p.hdim(x3, p2, low - 11, r2(starts[3] - inner)), p.hdim(x3, x4, low - 18, r2(front))
     top = v.box[3] + 3
-    for q, name in ((pr, NAMES[0]), (pd, NAMES[1]), (p1, NAMES[2]), (p2, NAMES[3])):
-        p.text(max(q[0], 24) if name == NAMES[0] else q[0], top, name, 3.4, "middle", bold=True)
+    for i, (plane, name) in enumerate(zip(ant["planes"], NAMES)):
+        x = v.at((off if i > 1 else V(0, 0, 0)) + V(plane, 0, 0))[0]
+        p.text(max(x, 24) if i == 0 else x, top, name, 3.4, "middle", bold=True)
     c = v.at(mid + V(rear + seat / 2, 0, 0))
     p.text(c[0], top, "BoomJoiner, MastAdapter", 3.2, "middle")
     y0 = v.at(V(0, 0, 0))[1]
@@ -299,12 +306,11 @@ def boom(b, band):
     cross = placed(b["clip"].Shape, turn.multiply(App.Placement(V(0, 0, zc), App.Rotation())))
     stub = tube(0, 110)
     k = View(p, [cross, stub], scale=1, x=70, y=74, **SIDE)
-    plane = zc + (b["zl"] + b["zh"]) / 2
-    e1, e2, m = k.at(V(zc, 0, -hb - 3)), k.at(V(zc + sl, 0, -hb - 3)), k.at(V(plane, 0, -hb))
+    e1, e2 = k.at(V(zc, 0, -hb - 3)), k.at(V(zc + sl, 0, -hb - 3))
     yb = k.box[1] - 5
-    p.line((m[0], k.box[3] + 5), (m[0], yb - 1), BLUE, 0.25, True)
-    p.text(m[0] + 1.5, k.box[3] + 2.5, "mark = loop plane", 3.1, color=BLUE)
-    p.hdim(e1, m, yb, r2(plane - zc)), p.hdim(e1, e2, yb - 7, r2(sl))
+    p.line((e1[0], k.box[3] + 5), (e1[0], yb - 3), BLUE, 0.25, True)
+    p.text(e1[0] - 1.5, k.box[3] + 2.5, "mark = left end", 3.1, "end", color=BLUE)
+    p.hdim(e1, e2, yb, r2(sl))
     p.text(k.box[0], 109, "Every cross, 1:1", 3.8, bold=True)
     p.arrow((k.box[2] + 2, k.y - 2), (k.box[2] + 12, k.y - 2), size=2.6)
     p.text(k.box[2] + 2, k.y + 1, "front", 3.2, color=BLUE)
@@ -318,7 +324,7 @@ def boom(b, band):
     p.note(J(62 + seat / 2, -75 - 60, 0), 170, 45, "MastAdapter", "middle")
     p.arrow(J(62 + seat / 2, -46, 0), J(62 + seat / 2, -14, 0), size=2.6)
     p.note(J(seat + 140 + 40, -hb, 0), 244, 58, "Front piece")
-    p.number(16, 27, 1), p.text(21, 25.8, "Push each cross on once: line it up on the first 2 mm, then push. Clip slots to the front.", 3.1)
+    p.number(16, 27, 1), p.text(21, 25.8, "Push each cross on once: line it up on the first 2 mm, then push it to the mark. Coax slot to the left.", 3.1)
     p.number(16, 19, 2), p.text(21, 17.8, "Slide the MastAdapter on the middle of the joiner, then push both boom pieces on until they touch it.", 3.1)
     p.text(238, 101, "The adapter fits in four\npositions, 90° apart. Turn it\nfor the other polarization.", 2.9)
     p.finish()
