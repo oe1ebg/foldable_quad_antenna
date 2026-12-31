@@ -447,13 +447,14 @@ for h, x in (("A", "-(SmallHoleC / 2 + JoinerHoleGap + SmallHoleA / 2)"), ("B", 
     holes.append(cyl("JoinerMastHole" + h, "SmallHole" + h, f"{A} + 2 mm", x, z=f"-{A} / 2 - 1 mm"))
 joiner = cut("BoomJoiner", fuse("JoinerSolid", solids), holes)
 
-# ---- MastAdapter: the shared part of shared/MastAdapter.FCStd, also used by the Moxon kit ----------
+# ---- MastAdapter: the shared part of ../Mast_accessories, also used by the Moxon kit -----------
 # Socket along Y for the joiner middle, mast holes along Z, origin in the socket centre. The binder stores
-# a copy of the shape, so the finished file works without the shared repository. A link to another file
+# a copy of the shape, so the finished file works without that repository. A link to another file
 # needs a saved file, so the document is saved here for the first time.
-SHARED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shared", "MastAdapter.FCStd")
+SHARED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Mast_accessories", "MastAdapter.FCStd")
+SHARED = os.path.normpath(SHARED)
 if not os.path.exists(SHARED):
-    raise RuntimeError("shared/MastAdapter.FCStd is missing. Run: git submodule update --init")
+    raise RuntimeError(f"{SHARED} is missing. Run: git clone https://github.com/oe1ebg/Mast_accessories {os.path.dirname(SHARED)}")
 doc.saveAs(os.path.abspath(os.path.join(OUT, "Quad_OE1EBG.FCStd")))
 shared_doc = App.openDocument(SHARED)
 App.setActiveDocument(doc.Name)
@@ -464,7 +465,7 @@ doc.recompute()
 bores = [f.Surface for f in mast.Shape.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Axis.z) > 0.99]
 for h in "ABCD":
     assert any(abs(2 * c.Radius - g("MastHole" + h)) < 0.01 and abs(c.Center.x - g(f"MastHole{h}X")) < 0.01 for c in bores), \
-        f"MastHole{h} does not match shared/MastAdapter.FCStd"
+        f"MastHole{h} does not match Mast_accessories/MastAdapter.FCStd"
 box_ = mast.Shape.optimalBoundingBox(True, False)
 assert g("MastAdapterWidth") - 0.1 < box_.YLength < g("AdapterSeat"), "MastAdapterWidth or AdapterSeat does not match"
 

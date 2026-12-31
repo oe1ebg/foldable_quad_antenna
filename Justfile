@@ -16,9 +16,9 @@ init:
 model:
     QUAD_BUILD_QUIT=1 "{{freecad}}" scripts/build_quad.py
 
-# check that the copies of the shared parts in Quad_OE1EBG.FCStd match shared/ ("just model" refreshes them)
+# check that the copies of the shared parts in Quad_OE1EBG.FCStd match ../Mast_accessories ("just model" refreshes them)
 check-shared:
-    FCSTD=Quad_OE1EBG.FCStd "{{freecadcmd}}" shared/scripts/check_shared_parts.py
+    FCSTD=Quad_OE1EBG.FCStd "{{freecadcmd}}" ../Mast_accessories/scripts/check_shared_parts.py
 
 # render the pictures in img/ from Quad_OE1EBG.FCStd
 images:
