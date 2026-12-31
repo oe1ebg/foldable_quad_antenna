@@ -47,7 +47,7 @@ There is no test suite. After a change to the model or the config, export all it
 
 ## CI
 
-- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. It also compares the stored copy of the shared part with `Mast_accessories` and warns if the copy is old. `tag.yml` and `nightly.yml` publish releases. All three call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
+- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. It also compares the stored copy of the shared part with `Mast_accessories` and warns if the copy is old. `tag.yml` and `nightly.yml` publish releases. `diff.yml` comments the changes of the FreeCAD file on each pull request; read that comment to check that only the intended objects changed. All of them call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
 - `.github/dependabot.yml` opens one pull request per freecad_tools release. It changes the `uses:` refs of the workflows, `pyproject.toml` with `uv.lock`, and `rev` in `.pre-commit-config.yaml`; these must move together. Do not set `container_image`: the ref selects the matching image. Read the freecad_tools changelog before a merge, because CI only does the dry run.
 - `asset_paths` in `nightly.yml` and `tag.yml` attaches the print plates and the BOMs (CSV and PDF) to the release one by one. A nightly run deletes every other file on the `nightly` release.
 - Other actions are pinned to full commit SHAs with `# vX.Y.Z` comments.
