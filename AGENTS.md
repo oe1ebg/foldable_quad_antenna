@@ -13,6 +13,7 @@ The design is a draft: nothing has been printed or measured. Do not present mode
 - `just init`, then `just export-list`, `just export <name>`, `just export-all`: exports through `freecad-tools`. They need FreeCAD 1.1. Output goes to `prints/` (3MF, STL) and `docs/` (PDF, BOM CSV), both git-ignored.
 - `just model`: rebuilds `Quad_OE1EBG.FCStd`. It needs the FreeCAD GUI binary; set `FREECAD_GUI_BINARY` if it is not at the macOS default. On a machine without a display use `xvfb-run`.
 - `just images`: renders pictures in `img/` from the FreeCAD file with `scripts/render_images.py`. Run it after `just model` when a part or a drawing sheet changed (`IMAGES=sheets just images` for the sheets only).
+- `just model-yagi`, `just images-yagi`: the same for the 2 m Yagi (`Yagi_OE1EBG.FCStd`).
 - `just simulate`: runs the NEC2 model for both bands, then the coax routes (`simulation/coax_nec.py`).
 - `just fem`: beam model of the whole antenna in wind and on the mast, then solid FEM of the `BoomJoiner` (about two minutes, needs no FreeCAD). It writes `img/fem_antenna.png` and `img/fem_joiner.png`. The tables under "Strength and wind" in `DESIGN.md` are copied from its output by hand.
 
@@ -29,9 +30,18 @@ There is no test suite. After a change to the model or the config, export all it
 - `scripts/lettering.py` makes the engraved text: OE1EBG as an outline taken from the Moxon model, other text in DejaVu Sans Bold. The `text_stamp` macro of freecad_tools does not fit here, because it needs a PartDesign body and a face picked by hand.
 - If the coax route changes, change `ANTENNAS` and the points in `antenna()`, then the texts in `coax()` in `drawing_pages.py`.
 
+### The Yagi
+
+- `scripts/build_yagi.py` is the source of `Yagi_OE1EBG.FCStd`, with `scripts/primitives.py` for the solids and `scripts/yagi_drawing.py` for its two sheets. The quad build does not use these files. The Yagi sheets use `Page` and `View` of `drawing_pages.py`, and both picture scripts use `rendering.py`.
+- The build stops if two parts of the reference assembly run into each other, or if the element tubes do not fit into the boom.
+- The places of the printed parts in the document are their places on the print plate. `FeedHolder` and `FeedCover` are upside down there.
+- The `Coupling...` parameters are estimates from a shop picture until the owner measures the part.
+- The `MastAdapter` on the Yagi plate comes from `Quad_OE1EBG.FCStd` (`documents:` in the config).
+- Element lengths and positions are in `build_yagi.py` (`PLANES`, `LENGTHS`, `DRIVEN`). The tables in `YAGI.md` are written by hand: update them in the same change.
+
 ## CAD export config
 
-`.freecad_tools/config.yml` has one export (print plate) per band and socket, one for the tools and one for the small mast adapter.
+`.freecad_tools/config.yml` has one export (print plate) per band and socket, one for the tools and one for the small mast adapter. The Yagi has two: the parts on the boom, and the feed point.
 
 - `position` is added to the part's place in the FreeCAD document. If you move a part in the script, the plates move too.
 - freecad_tools writes a BOM only for exports with a `techdraw:` section, and the PDF only if the model has a TechDraw page. `techdraw.pages` lists the five sheets of the version.

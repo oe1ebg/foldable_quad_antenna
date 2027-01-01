@@ -184,3 +184,49 @@ export:
     output: prints/Quad_OE1EBG_mast_adapter_small.3mf
     keep_stl: true
     stl_output_dir: prints/stl
+
+  # ---- Yagi for 2 m with bare aluminium elements, from its own model. The MastAdapter comes from the quad model.
+  # Parts on the boom. They do not depend on the brass couplings. The PDF and the BOM are for the whole antenna.
+  - name: Yagi_OE1EBG_2m_boom
+    source: Yagi_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: ElementClip
+      - body: ElementClip
+        position: [50, 0, 0]
+      - body: ElementClip
+        position: [100, 0, 0]
+      - body: MastSleeve
+      - body: BoomCap
+      - body: BoomCap
+        position: [35, 0, 0]
+    documents:
+      - source: Quad_OE1EBG.FCStd
+        bodies:
+          - body: MastAdapter
+            position: [10, -97, 0]
+    output: prints/Yagi_OE1EBG_2m_boom.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl
+    techdraw_source: config
+    techdraw:
+      pages: [Yagi_2m_Overview, Yagi_2m_Feed]
+      output_dir: docs
+      format: pdf
+      instructions: INSTRUCTIONS_YAGI.md
+    bom:
+      source: spreadsheet
+      spreadsheet_name: BOM_Yagi_2m
+      output: docs/bom_Yagi_2m.csv
+      fields: [length_mm, material, note]
+
+  # Feed point. Measure the brass couplings before you print it.
+  - name: Yagi_OE1EBG_2m_feed
+    source: Yagi_OE1EBG.FCStd
+    body_source: config
+    bodies:
+      - body: FeedHolder
+      - body: FeedCover
+    output: prints/Yagi_OE1EBG_2m_feed.3mf
+    keep_stl: true
+    stl_output_dir: prints/stl

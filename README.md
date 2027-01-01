@@ -32,6 +32,10 @@ Each antenna file is one plate for a 180 x 180 mm bed with all printed parts of 
 
 Both bands use the same printed parts, so the 2 m and 70 cm files with the same socket differ only in name. The bill of materials differs. Print settings are in [`INSTRUCTIONS.md`](INSTRUCTIONS.md).
 
+## Yagi variant
+
+[`YAGI.md`](YAGI.md) describes a 2 m Yagi with aluminium elements that travel inside the boom. It uses the same mast adapter and has its own model, `Yagi_OE1EBG.FCStd`, and two print files: `Yagi_OE1EBG_2m_boom.3mf` and `Yagi_OE1EBG_2m_feed.3mf`. It is a draft too.
+
 ## Tubing and wire
 
 PVC tubes, cut lengths in mm:
