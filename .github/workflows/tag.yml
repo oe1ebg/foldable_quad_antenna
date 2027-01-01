@@ -29,6 +29,7 @@ jobs:
       bundle_name: Quad_OE1EBG
       bundle_paths: >-
         README.md INSTRUCTIONS.md BUILD.md DESIGN.md Quad_OE1EBG.FCStd LICENSE.txt
+        YAGI.md INSTRUCTIONS_YAGI.md Yagi_OE1EBG.FCStd
         project.yml .freecad_tools/config.yml scripts simulation img
       generated_paths: >-
         docs prints

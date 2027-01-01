@@ -20,6 +20,10 @@ sections:
     source: BUILD.md
     title: Build guide
     description: Test one loop, print the parts, cut the tubes and assemble the quad.
+  yagi:
+    source: YAGI.md
+    title: Yagi variant
+    description: A 2 m Yagi with aluminium elements that travel inside the boom.
   parts:
     config: .freecad_tools/config.yml
     description: The 3D-printed parts of the quad, to rotate in the browser and download.
@@ -34,6 +38,8 @@ sections:
       Quad_OE1EBG_70cm_SO239: {title: 70 cm antenna with SO-239 or N}
       Quad_OE1EBG_mast_adapter_small: {title: Small mast adapter}
       Quad_OE1EBG_tools: {title: Fit test rings and drill jigs}
+      Yagi_OE1EBG_2m_boom: {title: 2 m Yagi, parts on the boom}
+      Yagi_OE1EBG_2m_feed: {title: 2 m Yagi, feed point}
     bodies:
       ClipCross: {title: Clip cross}
       DrivenCross: {title: Driven cross with connector chamber}
@@ -47,3 +53,8 @@ sections:
       FitRing1: {title: Fit test ring 0.1 mm}
       FitRing2: {title: Fit test ring 0.3 mm}
       FitRing3: {title: Fit test ring 0.5 mm}
+      ElementClip: {title: Element clip (Yagi)}
+      MastSleeve: {title: Mast sleeve (Yagi)}
+      BoomCap: {title: Boom end cover (Yagi)}
+      FeedHolder: {title: Feed holder (Yagi)}
+      FeedCover: {title: Feed rain cover (Yagi)}

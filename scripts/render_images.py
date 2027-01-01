@@ -2,22 +2,17 @@
 
 Run: just images   (all pictures; IMAGES="rib_preview mount_preview" selects some, "sheets" the drawing sheets)
 """
-import math
 import os
 import re
+import sys
 import traceback
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from FreeCAD import Vector as V
-from PySide6 import QtCore, QtGui, QtSvg
-from pivy import coin  # noqa: F401  getCameraNode() needs the loaded wrapper
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.environ.get("IMAGE_DIR", os.path.join(ROOT, "img"))
-ONLY = os.environ.get("IMAGES", "").split()
-ORANGE, BLUE, GREEN = (0.85, 0.42, 0.07), (0.16, 0.42, 0.68), (0.25, 0.60, 0.27)
-SAND, SAGE, GREY = (0.78, 0.60, 0.26), (0.45, 0.68, 0.45), (0.85, 0.85, 0.88)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rendering import BLUE, GREEN, GREY, ORANGE, ROOT, SAGE, SAND, at, render, sheet
 
 src = App.openDocument(os.path.join(ROOT, "Quad_OE1EBG.FCStd"), True)
 P = src.Parameters
@@ -30,60 +25,10 @@ def part(name):
     return s
 
 
-def render(name, items, eye, target, angle, size=(1600, 1000), up=V(0, 0, 1), edges=True):
-    """items: (shape, color). Camera at eye, looking at target, vertical opening angle in degrees."""
-    if ONLY and name not in ONLY:
-        return
-    doc = App.newDocument("Scene")
-    for shape, color in items:
-        o = doc.addObject("Part::Feature", "Item")
-        o.Shape = shape
-        v = o.ViewObject
-        v.ShapeColor, v.DisplayMode, v.Deviation, v.AngularDeflection = color, "Flat Lines" if edges else "Shaded", 0.05, 10
-        v.LineWidth, v.LineColor = 1, (0.15, 0.15, 0.15)
-    doc.recompute()
-    view = Gui.getDocument(doc.Name).activeView()
-    view.setCameraType("Perspective")
-    z = (eye - target).normalize()
-    x = up.cross(z).normalize()
-    y = z.cross(x)
-    cam = view.getCameraNode()
-    cam.position.setValue(*eye)
-    cam.orientation.setValue(*App.Rotation(x, y, z, "ZXY").Q)
-    cam.heightAngle.setValue(math.radians(angle))
-    dist = (eye - target).Length
-    cam.focalDistance.setValue(dist)
-    cam.nearDistance.setValue(dist / 20)
-    cam.farDistance.setValue(dist * 20)
-    view.saveImage(os.path.join(OUT, name + ".png"), *size, "White")
-    App.closeDocument(doc.Name)
-    print("rendered", name)
-
-
-def sheet(name):
-    """A drawing sheet as a picture. The whole page is one SVG symbol, see drawing_pages.py."""
-    if ONLY and "sheets" not in ONLY:
-        return
-    image = QtGui.QImage(1782, 1260, QtGui.QImage.Format_RGB32)          # A4, 6 pixels per mm
-    image.fill(QtCore.Qt.white)
-    painter = QtGui.QPainter(image)
-    painter.setRenderHint(QtGui.QPainter.Antialiasing)
-    QtSvg.QSvgRenderer(src.getObject(name + "Notes").Symbol.encode()).render(painter)
-    painter.end()
-    image.save(os.path.join(OUT, "sheet_" + name + ".png"))
-    print("rendered", name)
-
-
-def at(shape, x, y, z=0):
-    s = shape.copy()
-    s.translate(V(x, y, z))
-    return s
-
-
 try:
     # ---- the drawing sheets that BUILD.md shows
     for name in ("Overview_2m", "Boom_2m", "Elements_2m", "Feed_BNC", "Feed_SO239", "Coax_2m_BNC", "Coax_2m_SO239"):
-        sheet(name)
+        sheet(src, name)
 
     # ---- crosses, feed box and their lids
     render("mount_preview", [
