@@ -75,7 +75,6 @@ length("SpigotSlotDepth", 30, "Joiner")
 length("MastSocket", 15.2, "MastAdapter", "Square socket, same as the Moxon MastAdapter")
 length("MastSocketCorner", 2.1, "MastAdapter", "Corner radius of the socket")
 length("MastAdapterWidth", 30, "MastAdapter", "Length of the socket along the boom")
-length("MastAdapterThickness", 25.2, "MastAdapter", "Length of the mast holes")
 length("MastHoleA", 8, "MastAdapter")
 length("MastHoleB", 10, "MastAdapter")
 length("MastHoleC", 15, "MastAdapter")
@@ -448,10 +447,32 @@ for h, x in (("A", "-(SmallHoleC / 2 + JoinerHoleGap + SmallHoleA / 2)"), ("B", 
     holes.append(cyl("JoinerMastHole" + h, "SmallHole" + h, f"{A} + 2 mm", x, z=f"-{A} / 2 - 1 mm"))
 joiner = cut("BoomJoiner", fuse("JoinerSolid", solids), holes)
 
-# ---- MastAdapter: socket along Y for the joiner middle, mast holes along Z ----------
-# Same socket and hole sizes as the MastAdapter of the Moxon kit.
-MS, MR, MT, MW = "MastSocket", "MastSocketCorner", "MastAdapterThickness", "MastAdapterWidth"
-x0 = "(MastSocket / 2 + 5 mm)"
+# ---- MastAdapter: the shared part of ../Mast_accessories, also used by the Moxon kit -----------
+# Socket along Y for the joiner middle, mast holes along Z, origin in the socket centre. The binder stores
+# a copy of the shape, so the finished file works without that repository. A link to another file
+# needs a saved file, so the document is saved here for the first time.
+SHARED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Mast_accessories", "MastAdapter.FCStd")
+SHARED = os.path.normpath(SHARED)
+if not os.path.exists(SHARED):
+    raise RuntimeError(f"{SHARED} is missing. Run: git clone https://github.com/oe1ebg/Mast_accessories {os.path.dirname(SHARED)}")
+doc.saveAs(os.path.abspath(os.path.join(OUT, "Quad_OE1EBG.FCStd")))
+shared_doc = App.openDocument(SHARED)
+App.setActiveDocument(doc.Name)
+mast = doc.addObject("PartDesign::SubShapeBinder", "MastAdapter")
+mast.Support = [(shared_doc.getObjectsByLabel("MastAdapter")[0], ("",))]
+doc.recompute()
+# The coax route, the joiner and the drawings use these parameters, so they must match the shared part.
+bores = [f.Surface for f in mast.Shape.Faces if isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Axis.z) > 0.99]
+for h in "ABCD":
+    assert any(abs(2 * c.Radius - g("MastHole" + h)) < 0.01 and abs(c.Center.x - g(f"MastHole{h}X")) < 0.01 for c in bores), \
+        f"MastHole{h} does not match Mast_accessories/MastAdapter.FCStd"
+box_ = mast.Shape.optimalBoundingBox(True, False)
+assert g("MastAdapterWidth") - 0.1 < box_.YLength < g("AdapterSeat"), "MastAdapterWidth or AdapterSeat does not match"
+
+# ---- MastAdapterSmall: light accessory for thin mast tips, same socket ----------------
+# The holes lie beside each other along the boom, so each mast stands equally close to the boom.
+ST = "SmallThickness"
+MS, MR, MW = "MastSocket", "MastSocketCorner", "MastAdapterWidth"
 
 
 def mast_socket(t):
@@ -464,15 +485,6 @@ def mast_socket(t):
     return out
 
 
-tools = mast_socket("Mast")
-for h in "ABCD":
-    tools.append(cyl("MastHoleCut" + h, "MastHole" + h, MT + " + 2 mm", f"MastHole{h}X", z=f"-{MT} / 2 - 1 mm"))
-mast = cut("MastAdapter", rbox("MastBlock", f"{x0} + MastHoleDX + MastHoleD / 2 + 4 mm", MW, MT, "5 mm",
-                               f"-{x0}", f"-{MW} / 2", f"-{MT} / 2"), tools)
-
-# ---- MastAdapterSmall: light accessory for thin mast tips, same socket ----------------
-# The holes lie beside each other along the boom, so each mast stands equally close to the boom.
-ST = "SmallThickness"
 tools = mast_socket("Small")
 for h in "ABC":
     tools.append(cyl("SmallHoleCut" + h, "SmallHole" + h, ST + " + 2 mm", "SmallHoleX", f"SmallHole{h}Y - {MW} / 2", f"-{ST} / 2 - 1 mm"))
@@ -565,7 +577,7 @@ for o in doc.Objects:
 plug.Visibility = False
 for o, (x, y) in zip([clip, driven, feed, lid, connlid, joiner, mast] + rings,
                      ((0, 0), (70, 0), (150, 0), (150, 45), (70, -95), (60, 75), (20, 120), (-50, -40), (-50, -10), (-50, 20))):
-    o.Placement.Base = V(x, y, 7.5 if o is joiner else (12.6 if o is mast else 0))
+    o.Placement.Base = V(x, y, 7.5 if o is joiner else (14.6 if o is mast else 0))
 jig.Placement.Base = V(-50, 60, 0)
 small.Placement.Base = V(-50, 110, g("SmallThickness") / 2)
 printed = doc.addObject("App::DocumentObjectGroup", "PrintedParts")
@@ -765,4 +777,5 @@ if App.GuiUp:
 doc.saveAs(os.path.abspath(os.path.join(OUT, "Quad_OE1EBG.FCStd")))
 if App.GuiUp and os.environ.get("QUAD_BUILD_QUIT"):     # set by "just model"
     App.closeDocument(doc.Name)
+    App.closeDocument(shared_doc.Name)
     Gui.getMainWindow().close()

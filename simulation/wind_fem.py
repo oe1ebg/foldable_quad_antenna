@@ -24,8 +24,8 @@ ANTENNAS = {"2m": dict(loops=(2135, 2037, 2009, 2009), planes=(19, 343, 607, 989
 # name: (mass t, distance of the mast from the boom axis mm, wind area front mm2, side mm2)
 MOUNTS = {"holes in the joiner": (0.0, 0.0, 0.0, 0.0),
           "MastAdapterSmall": (14e-6, 14.1, 21 * 32.0, 21 * 30.0),
-          "MastAdapter, 15 mm hole": (76e-6, 57.5, 25 * 110.0, 25 * 30.0),
-          "MastAdapter, 20 mm hole": (76e-6, 82.5, 25 * 110.0, 25 * 30.0)}
+          "MastAdapter, 15 mm hole": (94e-6, 57.5, 29 * 118.0, 29 * 30.0),
+          "MastAdapter, 20 mm hole": (94e-6, 82.5, 29 * 118.0, 29 * 30.0)}
 CASES = {"own weight": (0, "front"), "20 km/h front": (20, "front"), "20 km/h side": (20, "side"),
          "50 km/h front": (50, "front"), "50 km/h side": (50, "side")}
 DIRS = {"front": np.array([-1.0, 0, 0]), "side": np.array([0, 1.0, 0])}

@@ -21,6 +21,7 @@ There is no test suite. After a change to the model or the config, export all it
 ## The model
 
 - `scripts/build_quad.py` is the source of `Quad_OE1EBG.FCStd`. Change the script, run `just model`, and commit both files. Changes made by hand in FreeCAD are lost on the next build.
+- `MastAdapter` is a shared part from [Mast_accessories](https://github.com/oe1ebg/Mast_accessories), which the Moxon kit uses too. The model holds it as a SubShapeBinder with a stored copy of the shape, so exports and releases work without that repository. `just model` needs it: clone it into the same folder as this one, under the name `Mast_accessories`. Change the part there, then run `just model` and commit the model. `just check-shared` finds an old copy.
 - Dimensions are in the VarSet `Parameters`. Loop lengths, boom pieces and coax lengths of both bands are in `ANTENNAS`.
 - The BOM sheets (`BOM_<band>_<socket>`) are computed from those values. The tables in `README.md`, `BUILD.md` and `DESIGN.md` and the dimensions in `simulation/assembly_nec.py` and `simulation/wind_fem.py` are written by hand: update them in the same change.
 - `Antenna2m` is a reference assembly, not for printing.
@@ -46,7 +47,7 @@ There is no test suite. After a change to the model or the config, export all it
 
 ## CI
 
-- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. `tag.yml` and `nightly.yml` publish releases. `diff.yml` comments the changes of the FreeCAD file on each pull request; read that comment to check that only the intended objects changed. All of them call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
+- `commit.yml` runs the export dry run when the CAD inputs changed, and always on `main`. It also compares the stored copy of the shared part with `Mast_accessories` and warns if the copy is old. `tag.yml` and `nightly.yml` publish releases. `diff.yml` comments the changes of the FreeCAD file on each pull request; read that comment to check that only the intended objects changed. All of them call the reusable workflows of `ebirn/freecad_tools` at a fixed release.
 - `.github/dependabot.yml` opens one pull request per freecad_tools release. It changes the `uses:` refs of the workflows, `pyproject.toml` with `uv.lock`, and `rev` in `.pre-commit-config.yaml`; these must move together. Do not set `container_image`: the ref selects the matching image. Read the freecad_tools changelog before a merge, because CI only does the dry run.
 - `asset_paths` in `nightly.yml` and `tag.yml` attaches the print plates and the BOMs (CSV and PDF) to the release one by one. A nightly run deletes every other file on the `nightly` release.
 - Other actions are pinned to full commit SHAs with `# vX.Y.Z` comments.

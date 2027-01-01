@@ -46,8 +46,8 @@ The coax goes from the feed corner to the boom, through the clip of the driven c
 
 - **Cross:** a closed 34 mm sleeve with four crush ribs that are 0.3 mm tighter than the boom. The ribs start 2 mm inside both sleeve ends and rise over about 4 mm, so that the boom aligns before it meets them. This leaves 23 mm of full rib. If the test rings hold but a cross slips, raise `BoomGrip`. It has no screw and no part that stays bent, because PETG creeps under constant load. The clips sit in the middle of the sleeve, so the loop does not tilt it.
 - **Boom:** the 15.5 mm tube does not pass the 15.2 mm socket of the mast adapter. The printed `BoomJoiner` therefore carries the adapter on a 15 mm square between the two boom pieces. Holes of 5, 6 and 7 mm through this square take thin mast tips without an adapter, see [Mast holes in the boom joiner](#mast-holes-in-the-boom-joiner).
-- **Mast adapter:** same socket and holes as the one of the [Moxon kit](https://github.com/oe1ebg/SOTA_Moxon), so either one fits.
-- **Small mast adapter:** an optional accessory with the same socket, holes of 5, 6 and 7 mm and 3 mm walls. The holes lie in a row parallel to the boom, so each mast stands 14 mm from the boom axis. It weighs about 14 g if printed solid, against 76 g. For the load on a thin mast tip see [Strength and wind](#strength-and-wind).
+- **Mast adapter:** the same part as in the [Moxon kit](https://github.com/oe1ebg/SOTA_Moxon). Both projects take it from [Mast_accessories](https://github.com/oe1ebg/Mast_accessories).
+- **Small mast adapter:** an optional accessory with the same socket, holes of 5, 6 and 7 mm and 3 mm walls. The holes lie in a row parallel to the boom, so each mast stands 14 mm from the boom axis. It weighs about 14 g if printed solid, against 94 g. For the load on a thin mast tip see [Strength and wind](#strength-and-wind).
 - **70 cm with SO-239 or N:** the plug fits between the crosses. In the CAD model, a plug of 22 mm diameter and its coax stay 21 mm away from the reflector cross.
 - **Plug-in cross:** the FreeCAD file also has the `PlugCross`, an alternative with four half spreaders per element for a 23.5 mm boom. All its parts stay under 60 cm. It has no mast mount and is in no print plate.
 
@@ -59,7 +59,7 @@ The coax goes from the feed corner to the boom, through the clip of the driven c
 | Four crosses | 57 g |
 | Boom joiner | 20 g |
 | Feed box with lid and BNC (estimate) | 35 g |
-| Mast adapter | 60 to 76 g |
+| Mast adapter | 74 to 94 g |
 | Small mast adapter, instead | 14 g or less |
 
 ## Strength and wind
@@ -99,7 +99,7 @@ The `BoomJoiner` has mast holes of 5, 6 and 7 mm in its middle, like the small m
 - **Strength:** printed PETG breaks at about 38 MPa along the layers and 19 MPa across them ([Ultimaker datasheet](https://um-support-files.ultimaker.com/materials/2.85mm/tds/PETG/Ultimaker-PETG-TDS-v1.00.pdf)). In wind the spigots are the most loaded place, and the holes do not change their stress. The pull across the layers is 3.8 MPa or less.
 - **Limits:** the model is a solid print. The joiner needs 100 % infill. A finer mesh gives up to 8 % more in the middle. The peak in the sharp corner at the shoulders is left out.
 - **Polarization:** all three holes point the same way. To change the polarization, pull off both boom pieces, turn the joiner 90 degrees and push them on again.
-- **Mast in the boom axis:** the mast then has no sideways offset. In front wind of 50 km/h the turning moment on the mast is 0.24 Nm, against 0.40 Nm with the small adapter and 1.15 Nm in the 20 mm hole of the `MastAdapter`.
+- **Mast in the boom axis:** the mast then has no sideways offset. In front wind of 50 km/h the turning moment on the mast is 0.24 Nm, against 0.40 Nm with the small adapter and 1.16 Nm in the 20 mm hole of the `MastAdapter`.
 
 ### Weakest places
 
@@ -109,7 +109,7 @@ The `BoomJoiner` has mast holes of 5, 6 and 7 mm in its middle, like the small m
    | --- | --- | --- | --- |
    | 2 m on 5 mm | folds over | folds over | folds over |
    | 2 m on 7 mm | 11° | 58° | folds over |
-   | 2 m on 15 mm | 2° | 9° | 41° |
+   | 2 m on 15 mm | 2° | 10° | 41° |
    | 2 m on 20 mm | 1° | 5° | 24° |
    | 70 cm on 5 mm | 5° | 44° | 88° |
    | 70 cm on 7 mm | 2° | 19° | 64° |

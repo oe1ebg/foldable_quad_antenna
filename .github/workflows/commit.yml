@@ -62,3 +62,32 @@ jobs:
       gui_session: item
       dry_run: true
       artifact_glob: prints/** docs/**
+
+  # The FreeCAD file keeps a copy of each part that comes from Mast_accessories. The export would use an
+  # old copy without an error, so compare them here. An old copy is allowed and gives only a warning.
+  shared-parts:
+    needs: changes
+    if: needs.changes.outputs.cad == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: oe1ebg/Mast_accessories
+          path: Mast_accessories
+      - name: Compare the copies
+        run: |
+          # freecadcmd ends with 0 when the script does not exist
+          test -f Mast_accessories/scripts/check_shared_parts.py
+          code=0
+          docker run --rm -v "$PWD:/work" -w /work/project -e FCSTD=Quad_OE1EBG.FCStd \
+            --entrypoint /opt/freecad/usr/bin/freecadcmd ghcr.io/ebirn/freecad_tools:freecad-latest \
+            /work/Mast_accessories/scripts/check_shared_parts.py || code=$?
+          if [ "$code" = 1 ]; then
+            echo "::warning::Mast_accessories has a newer version of a shared part"
+          else
+            exit "$code"
+          fi
