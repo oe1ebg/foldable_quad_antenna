@@ -55,7 +55,7 @@ jobs:
   build-artifacts-dry-run:
     needs: changes
     if: needs.changes.outputs.cad == 'true'
-    uses: ebirn/freecad_tools/.github/workflows/reusable-build-3mf-artifacts.yml@v0.10.0
+    uses: ebirn/freecad_tools/.github/workflows/reusable-build-3mf-artifacts.yml@v0.11.0
     with:
       config_path: .freecad_tools/config.yml
       project_root: .
