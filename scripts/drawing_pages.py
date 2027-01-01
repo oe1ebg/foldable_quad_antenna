@@ -180,10 +180,10 @@ class Page:
         self.dot(target, 0.5, GREY)
         self.number(x, y, n)
 
-    def finish(self):
+    def finish(self, kit="Quad antenna"):
         sym = self.doc.addObject("TechDraw::DrawViewSymbol", self.name + "Notes")
         self.obj.addView(sym)
-        self.text(12, 11, "Quad antenna OE1EBG. Draft: not built or measured yet. All dimensions in mm. CC BY-SA 4.0", 2.8, color=GREY)
+        self.text(12, 11, f"{kit} OE1EBG. Draft: not built or measured yet. All dimensions in mm. CC BY-SA 4.0", 2.8, color=GREY)
         sym.Symbol = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W * 10} {H * 10}">'
                       f'<rect x="0" y="0" width="{W * 10}" height="{H * 10}" fill="white"/>' + "".join(self.svg) + "</svg>")
         sym.ScaleType, sym.Scale, sym.X, sym.Y = "Custom", 0.1, W / 2, H / 2      # TechDraw takes 1 unit as 1 mm

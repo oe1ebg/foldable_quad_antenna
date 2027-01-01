@@ -16,6 +16,10 @@ init:
 model:
     QUAD_BUILD_QUIT=1 "{{freecad}}" scripts/build_quad.py
 
+# rebuild Yagi_OE1EBG.FCStd from scripts/build_yagi.py (overwrites changes made by hand)
+model-yagi:
+    YAGI_BUILD_QUIT=1 "{{freecad}}" scripts/build_yagi.py
+
 # check that the copies of the shared parts in Quad_OE1EBG.FCStd match ../Mast_accessories ("just model" refreshes them)
 check-shared:
     FCSTD=Quad_OE1EBG.FCStd "{{freecadcmd}}" ../Mast_accessories/scripts/check_shared_parts.py
@@ -23,6 +27,10 @@ check-shared:
 # render the pictures in img/ from Quad_OE1EBG.FCStd
 images:
     "{{freecad}}" scripts/render_images.py
+
+# render the Yagi pictures in img/ from Yagi_OE1EBG.FCStd
+images-yagi:
+    "{{freecad}}" scripts/render_yagi.py
 
 # export a named config entry
 export name:
