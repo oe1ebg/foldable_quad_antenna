@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   publish:
-    uses: ebirn/freecad_tools/.github/workflows/reusable-publish-release.yml@v0.10.0
+    uses: ebirn/freecad_tools/.github/workflows/reusable-publish-release.yml@v0.11.0
     with:
       config_path: .freecad_tools/config.yml
       project_root: .
